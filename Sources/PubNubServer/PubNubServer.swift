@@ -14,9 +14,9 @@ import PubNubSDK
 /// A PubNub client that holds a Secret Key and signs its requests.
 ///
 /// Create a `PubNubServer` when you need to work with a keyset that requires Signatures. Use ``pubnub``
-/// for every operation; it works exactly like a `PubNub` client, except that every request its built-in
-/// REST session sends carries a `timestamp` and a Signature computed with the Secret Key. Requests to
-/// the `/time` endpoint aren't signed.
+/// for every operation; it works exactly like a `PubNub` client, except that every request it sends, including
+/// subscribe, heartbeat and leave requests, carries a `timestamp` and a Signature computed with the Secret Key.
+/// Requests to the `/time` endpoint aren't signed.
 ///
 /// - Important: A request that you send with a custom session, by passing a `PubNub.RequestConfiguration`
 ///   whose `customSession` is set, bypasses Signing and isn't signed.

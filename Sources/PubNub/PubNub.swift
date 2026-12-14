@@ -56,15 +56,16 @@ public class PubNub {
     )
   }
 
-  /// Creates a PubNub session whose built-in REST session runs `requestOperator` last on every request
+  /// Creates a PubNub session whose built-in sessions run `requestOperator` last on every request
   ///
-  /// The operator follows every other default operator of the session, so it sees each request as it will be sent.
+  /// The operator applies to the built-in REST, subscribe and presence sessions. It follows every other default
+  /// operator of each session, including the one that adds `instanceid`, so it sees each request as it will be sent.
   /// It does not apply to a custom session passed in a `PubNub.RequestConfiguration`.
   ///
   /// - Parameters:
   ///   - configuration: The default configurations that will be used
   ///   - logger: The logger to be used for the PubNub SDK
-  ///   - requestOperator: The operator to run last on every request of the built-in REST session
+  ///   - requestOperator: The operator to run last on every request of the built-in sessions
   package convenience init(
     configuration: PubNubConfiguration,
     logger: PubNubLogger = PubNubLogger.defaultLogger(),
