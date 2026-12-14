@@ -102,6 +102,9 @@ enum TokenResourceType: CaseIterable {
   case channel
   case channelGroup
   case userId
+  case dataSyncEntity
+  case dataSyncRelationship
+  case dataSyncMembership
 
   var allowedPermissions: PAMPermission {
     switch self {
@@ -111,6 +114,8 @@ enum TokenResourceType: CaseIterable {
       return [.read, .manage]
     case .userId:
       return [.get, .update, .delete]
+    case .dataSyncEntity, .dataSyncRelationship, .dataSyncMembership:
+      return [.get, .create, .update, .delete]
     }
   }
 
@@ -122,6 +127,12 @@ enum TokenResourceType: CaseIterable {
       return "Channel group"
     case .userId:
       return "User ID"
+    case .dataSyncEntity:
+      return "DataSync entity"
+    case .dataSyncRelationship:
+      return "DataSync relationship"
+    case .dataSyncMembership:
+      return "DataSync membership"
     }
   }
 
@@ -133,6 +144,12 @@ enum TokenResourceType: CaseIterable {
       return "channel groups"
     case .userId:
       return "User IDs"
+    case .dataSyncEntity:
+      return "DataSync entities"
+    case .dataSyncRelationship:
+      return "DataSync relationships"
+    case .dataSyncMembership:
+      return "DataSync memberships"
     }
   }
 }
@@ -151,6 +168,12 @@ extension PubNubServer.TokenResources {
       return groups
     case .userId:
       return uuids
+    case .dataSyncEntity:
+      return dataSyncEntities
+    case .dataSyncRelationship:
+      return dataSyncRelationships
+    case .dataSyncMembership:
+      return dataSyncMemberships
     }
   }
 
@@ -201,27 +224,43 @@ private extension GrantTokenRouter {
 
 private struct GrantTokenRequestBody: Encodable {
   struct Permissions: Encodable {
-    let resources: Resources
-    let patterns: Resources
+    let resources: GrantTokenRequestResources
+    let patterns: GrantTokenRequestResources
     let meta: [String: AnyJSON]
     // Encoded only when set
     let uuid: String?
   }
 
-  struct Resources: Encodable {
-    let channels: [String: UInt32]
-    let groups: [String: UInt32]
-    let uuids: [String: UInt32]
-
-    init(_ resources: PubNubServer.TokenResources) {
-      channels = resources.channels.mapValues(\.rawValue)
-      groups = resources.groups.mapValues(\.rawValue)
-      uuids = resources.uuids.mapValues(\.rawValue)
-    }
-  }
-
   let ttl: Int
   let permissions: Permissions
+}
+
+/// The permissions on each resource type, keyed as the REST API expects
+private struct GrantTokenRequestResources: Encodable {
+  let channels: [String: UInt32]
+  let groups: [String: UInt32]
+  let uuids: [String: UInt32]
+  let dataSyncEntities: [String: UInt32]
+  let dataSyncRelationships: [String: UInt32]
+  let dataSyncMemberships: [String: UInt32]
+
+  enum CodingKeys: String, CodingKey {
+    case channels
+    case groups
+    case uuids
+    case dataSyncEntities = "datasync:entities"
+    case dataSyncRelationships = "datasync:relationships"
+    case dataSyncMemberships = "datasync:memberships"
+  }
+
+  init(_ resources: PubNubServer.TokenResources) {
+    channels = resources.channels.mapValues(\.rawValue)
+    groups = resources.groups.mapValues(\.rawValue)
+    uuids = resources.uuids.mapValues(\.rawValue)
+    dataSyncEntities = resources.dataSyncEntities.mapValues(\.rawValue)
+    dataSyncRelationships = resources.dataSyncRelationships.mapValues(\.rawValue)
+    dataSyncMemberships = resources.dataSyncMemberships.mapValues(\.rawValue)
+  }
 }
 
 // MARK: - Response
