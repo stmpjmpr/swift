@@ -110,18 +110,13 @@ private extension RequestSigner {
 // MARK: - Canonical Query
 
 private extension RequestSigner {
-  /// Characters the canonical Access Manager encoding leaves unencoded
-  static let unreservedCharacters = CharacterSet(
-    charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_."
-  )
-
   /// Query items decoded, re-encoded canonically, sorted by key in byte order and joined with `&`.
   static func canonicalQuery(from percentEncodedItems: [URLQueryItem]) -> String {
     percentEncodedItems
       .map { item in
         let name = item.name.removingPercentEncoding ?? item.name
         let value = item.value.map { $0.removingPercentEncoding ?? $0 } ?? ""
-        return (name: name, value: canonicallyEncoded(value))
+        return (name: name, value: value.accessManagerEncoded)
       }
       .sorted { lhs, rhs in
         lhs.name == rhs.name
@@ -130,9 +125,5 @@ private extension RequestSigner {
       }
       .map { "\($0.name)=\($0.value)" }
       .joined(separator: "&")
-  }
-
-  static func canonicallyEncoded(_ value: String) -> String {
-    value.addingPercentEncoding(withAllowedCharacters: unreservedCharacters) ?? value
   }
 }
