@@ -74,7 +74,7 @@ To write, change, or review DocC comments on public API, use the `swift-docc-aut
 
 Snippets in `Snippets/{Area}/` are compiled, consumer-facing examples used by documentation tooling.
 
-- Use only released public `PubNubSDK` APIs and follow the closest snippet in the same area.
+- Use only public `PubNubSDK` and `PubNubServerSDK` APIs: released ones, or ones added in the same change. Follow the closest snippet in the same area.
 - Keep each file compilable. Use wrapper functions when examples need declaration isolation or availability checks.
 - Preserve `// snippet.<id>` / `// snippet.end` boundaries and existing IDs.
 - Use `// snippet.hide` / `// snippet.show` for compilation scaffolding that should not appear in extracted output.
