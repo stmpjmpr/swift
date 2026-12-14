@@ -4,7 +4,7 @@ This file provides guidance to AI coding tools working in this repository.
 
 ## Scope
 
-This repository contains the official PubNub Swift SDK. The main supported public SDK surface is `PubNubSDK`.
+This repository contains the official PubNub Swift SDK. The main supported public SDK surface is `PubNubSDK` (the Core SDK). The optional `PubNubServerSDK` (the Server SDK) depends on it; see `GLOSSARY.md` and `docs/adr/`.
 
 Prefer guidance in this file over assumptions from source layout alone. If repository structure and this file disagree, update this file as part of the change.
 
@@ -13,6 +13,8 @@ Prefer guidance in this file over assumptions from source layout alone. If repos
 - The primary public entry point is `PubNub` in `Sources/PubNub/PubNub.swift`.
 - Client configuration is provided through `PubNubConfiguration`.
 - The Swift Package Manager product imported by clients is `PubNubSDK`.
+- The Server SDK's sources are in `Sources/PubNubServer/`, and its Swift Package Manager product is `PubNubServerSDK`. It ships through SPM and Carthage only; the podspec builds the Core SDK alone.
+- Core SDK declarations the Server SDK needs use `package` access (ADR-0002). Every build of the Core SDK needs a Swift package name: SPM sets one itself, the `PubNubSDK` and `PubNubServerSDK` Xcode targets set `SWIFT_PACKAGE_NAME = PubNubSDK`, and the podspec sets it in `pod_target_xcconfig`. A new framework target that uses `package` declarations needs the same setting.
 
 ## Coding Standards
 
@@ -33,6 +35,10 @@ To write, change, or review a unit or integration test, use the `swift-test-writ
 - SwiftPM test target `PubNubTests`; also part of `PubNub.xcodeproj`, which is what CI runs.
 - Helpers in `Tests/PubNubUnitTests/Support/`.
 
+### Server SDK Unit Tests (`Tests/PubNubServerUnitTests/`)
+
+- SwiftPM test target `PubNubServerTests`; also an Xcode target of the same name, run by the `PubNub` scheme.
+
 ### Integration Tests (`Tests/PubNubIntegrationTests/`)
 
 - Require real PubNub API keys and make actual network requests. Run through Xcode / Fastlane only (not `swift test`).
@@ -49,9 +55,12 @@ Use the smallest relevant validation step first. For unit tests that is `swift t
 ```bash
 swift build
 swift test --filter <TestClassName>
+xcodebuild build -project PubNub.xcodeproj -scheme PubNubServerSDK -destination 'platform=macOS' MACOSX_DEPLOYMENT_TARGET=12.0
 xcodebuild test -project PubNub.xcodeproj -scheme PubNub -destination 'platform=macOS' -only-testing:PubNubTests/<TestClassName> MACOSX_DEPLOYMENT_TARGET=12.0
 swiftlint
 ```
+
+For Server SDK tests, use `-only-testing:PubNubServerTests/<TestClassName>` with the `PubNub` scheme.
 
 `test_Constant_PubnubSwiftSDKVersion_MatchesBundleVersion` is skipped under `swift test`; only Xcode builds carry the bundle version.
 

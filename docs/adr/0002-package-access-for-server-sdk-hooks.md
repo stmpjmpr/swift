@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # `package` access for the hooks the Server SDK needs
@@ -13,4 +13,5 @@ The Server SDK needs a few Core SDK internals: a hook that adds a request operat
 
 ## Consequences
 
-- Every build system that compiles the Core SDK must pass a package name: Swift Package Manager does this itself, but the Xcode framework targets need `SWIFT_PACKAGE_NAME` and the podspec needs `-package-name`, or `package` declarations fail to compile. This is unverified and stays `proposed` until it is checked.
+- Every build system that compiles the Core SDK must pass a package name, or `package` declarations fail to compile. Swift Package Manager does this itself. The `PubNubSDK` and `PubNubServerSDK` Xcode framework targets set `SWIFT_PACKAGE_NAME = PubNubSDK`, and the podspec sets the same value through `pod_target_xcconfig`. Confirmed with Xcode 27.2: `swift build` and `xcodebuild` (macOS, and the iOS, tvOS, watchOS and visionOS simulators) compile with the setting, and `xcodebuild` fails without it. `pod lib lint` was run for iOS and macOS on a copy of the podspec whose deployment targets were raised, because Xcode 27.2 rejects the podspec's own minimums whatever the change. That copy passes with the setting and fails without it. tvOS and watchOS were not linted, because no simulators for them were installed.
+- Unit test targets reach `package` declarations through `@testable import` and need no package name. The Xcode test targets don't set one, because it turns the `@retroactive` conformances in the Core SDK's tests into warnings.

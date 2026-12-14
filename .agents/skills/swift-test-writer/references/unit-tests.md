@@ -1,6 +1,6 @@
 # Unit tests
 
-Use this reference for tests in `Tests/PubNubUnitTests/`. The shared rules in `SKILL.md` remain authoritative.
+Use this reference for tests in `Tests/PubNubUnitTests/` (Core SDK) and `Tests/PubNubServerUnitTests/` (Server SDK). The shared rules in `SKILL.md` remain authoritative.
 
 ## Start from observable behavior
 
@@ -163,5 +163,5 @@ Keep JSON response fixtures in `Tests/PubNubUnitTests/Support/Responses/{Feature
 - Use `@testable import PubNubSDK` only when the test needs internal access.
 - Reuse `Support/Factories/`, `Support/Helpers/`, and `Support/Mocks/` before adding helpers.
 - Keep unit tests and fixtures working under both SwiftPM and Xcode.
-- When adding or moving a file, ensure it belongs to the SwiftPM `PubNubTests` target and the `PubNubTests` Xcode target.
+- When adding or moving a file, ensure it belongs to the matching SwiftPM and Xcode test target: `PubNubTests` for `Tests/PubNubUnitTests/`, `PubNubServerTests` for `Tests/PubNubServerUnitTests/`.
 - Validate first with `swift test --filter <TestClassName>`. Use the Xcode validation from `AGENTS.md` when its conditions apply.

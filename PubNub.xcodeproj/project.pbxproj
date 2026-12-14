@@ -23,9 +23,12 @@
 
 /* Begin PBXBuildFile section */
 		0162B986DE5A8773D6F8C8A0 /* Pods_PubNubContractTestsBeta.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E812941F9706B958CD448B54 /* Pods_PubNubContractTestsBeta.framework */; };
+		0B8127B74C24E42F20579B3A /* PackageAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C39C2B294EB03D4EDAB0315 /* PackageAccessTests.swift */; };
 		106727AA5282777820BFC25F /* SubscribeDataSyncPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32D2098DF3D020AC68DD7C85 /* SubscribeDataSyncPayload.swift */; };
+		13F8C1FC98CAB0A2FACB622B /* PubNubServerSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FD426F21C7B30F86CE287B3D /* PubNubServerSDK.framework */; };
 		1A39430AF65B1BAADB7590FA /* MockListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10AA22C3ABEDBBDDAA133A5C /* MockListener.swift */; };
 		266C9E78D5E714960B32C55E /* SubscribeRouterTests+Crypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = F421DD43E4051D3AE5FACC39 /* SubscribeRouterTests+Crypto.swift */; };
+		330B2793ECA01BC083AD7531 /* PackageAccessCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF234B61A276688609B72D74 /* PackageAccessCheck.swift */; };
 		35012EB22850039D00CF7E0A /* PubNubUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 358B8975284D323300DB0F3D /* PubNubUser.swift */; };
 		35012EB3285003A100CF7E0A /* Patcher+PubNubUser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 358B8974284D323300DB0F3D /* Patcher+PubNubUser.swift */; };
 		35012EB5285003EC00CF7E0A /* PubNubUserEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35012EB4285003EC00CF7E0A /* PubNubUserEvent.swift */; };
@@ -542,6 +545,7 @@
 		4BD7ACA5CAED948213E31F17 /* SubscribeRouterTests+AppContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A37C46345377A1E625B9CC09 /* SubscribeRouterTests+AppContext.swift */; };
 		4C2A8D84BCD39B07A66FD9B4 /* Pods_PubNubContractTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1E7F3D449F2D66FC29674EF6 /* Pods_PubNubContractTests.framework */; };
 		4E45EAB7E4CAE5C43AA4C598 /* DataSyncChannelRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 203376E7E6C9C1B39DCEAD9B /* DataSyncChannelRouter.swift */; };
+		605C053E74219468A0419B80 /* PubNubSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = "PubNub::PubNub::Product" /* PubNubSDK.framework */; };
 		61EF9E0B1C8606520E009F04 /* DataSyncRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33212E96A038DB6A4F03D7BE /* DataSyncRouter.swift */; };
 		79407BD2271D4CFA0032076C /* PubNubContractTestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79407BBF271D4CFA0032076C /* PubNubContractTestCase.swift */; };
 		79407BD3271D4CFA0032076C /* PubNubContractTestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79407BBF271D4CFA0032076C /* PubNubContractTestCase.swift */; };
@@ -613,7 +617,6 @@
 		DA7A5C000000000000000009 /* datasync_entity_all_last_page.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C00000000000000000A /* datasync_entity_all_last_page.json */; };
 		DA7A5C00000000000000000B /* datasync_entity_all_success.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C00000000000000000C /* datasync_entity_all_success.json */; };
 		DA7A5C00000000000000000D /* datasync_entity_fetch_success.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C00000000000000000E /* datasync_entity_fetch_success.json */; };
-		DA7A5C0000000000000FF01 /* datasync_entity_put_created_201.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C0000000000000FF02 /* datasync_entity_put_created_201.json */; };
 		DA7A5C00000000000000000F /* datasync_error_400.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C000000000000000010 /* datasync_error_400.json */; };
 		DA7A5C000000000000000011 /* datasync_error_404.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C000000000000000012 /* datasync_error_404.json */; };
 		DA7A5C000000000000000013 /* datasync_error_409.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C000000000000000014 /* datasync_error_409.json */; };
@@ -639,7 +642,9 @@
 		DA7A5C00000000000000004E /* DataSyncErrorAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7A5C00000000000000004F /* DataSyncErrorAPITests.swift */; };
 		DA7A5C000000000000000060 /* Subscribable+PubNub.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7A5C000000000000000061 /* Subscribable+PubNub.swift */; };
 		DA7A5C000000000000000201 /* subscription_unknownMessageType_success.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C000000000000000200 /* subscription_unknownMessageType_success.json */; };
+		DA7A5C0000000000000FF01 /* datasync_entity_put_created_201.json in Resources */ = {isa = PBXBuildFile; fileRef = DA7A5C0000000000000FF02 /* datasync_entity_put_created_201.json */; };
 		DC1FB72D98DF046B1FA1EED0 /* subscription_dataSyncEntityDelete_success.json in Resources */ = {isa = PBXBuildFile; fileRef = F663C27813A8D0288A85B9E3 /* subscription_dataSyncEntityDelete_success.json */; };
+		F1B19B5C82C9B46F9C4C590D /* PubNubSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = "PubNub::PubNub::Product" /* PubNubSDK.framework */; };
 		F56167435CA49717E3E0A5A3 /* subscription_dataSyncUserUpdate_success.json in Resources */ = {isa = PBXBuildFile; fileRef = EB86FDD4F6AE4E75660509FA /* subscription_dataSyncUserUpdate_success.json */; };
 		FEECFED552025EE3D7897E0C /* subscription_dataSyncRelationshipUpdate_success.json in Resources */ = {isa = PBXBuildFile; fileRef = BCCCA408812B8BD920DE6401 /* subscription_dataSyncRelationshipUpdate_success.json */; };
 		OBJ_31 /* PubNub.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_11 /* PubNub.swift */; };
@@ -648,6 +653,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0FEAF704A3E80790192FBB27 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = OBJ_1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = "PubNub::PubNub";
+			remoteInfo = PubNubSDK;
+		};
 		3558069F23145749005CDD92 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = OBJ_1 /* Project object */;
@@ -738,6 +750,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = "PubNub::PubNub";
 			remoteInfo = PubNub;
+		};
+		56FEAD233EBD45F045F2A763 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = OBJ_1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 26BEE399FC95328BFE69AD87;
+			remoteInfo = PubNubServerSDK;
 		};
 		7941EE6D270E433F0054D9EF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -1171,8 +1190,6 @@
 		3D387C343098A2520099FB1E /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SKILL.md; sourceTree = "<group>"; };
 		3D387C363098B7400099FB1E /* style-guide.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "style-guide.md"; sourceTree = "<group>"; };
 		3D387C383098B7400099FB1E /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SKILL.md; sourceTree = "<group>"; };
-		DA7C5C300000000000000001 /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SKILL.md; sourceTree = "<group>"; };
-		DA7C5C300000000000000002 /* migration-guide-conventions.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "migration-guide-conventions.md"; sourceTree = "<group>"; };
 		3D389FC32B35AF4A006928E7 /* TransitionProtocol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TransitionProtocol.swift; sourceTree = "<group>"; };
 		3D389FC42B35AF4A006928E7 /* Dispatcher.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Dispatcher.swift; sourceTree = "<group>"; };
 		3D389FC52B35AF4A006928E7 /* EffectHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EffectHandler.swift; sourceTree = "<group>"; };
@@ -1336,6 +1353,7 @@
 		3DF00D000000000000000004 /* JSONPatchOperationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONPatchOperationTests.swift; sourceTree = "<group>"; };
 		3DFB01932B0E30EE00146B57 /* subscription_encrypted_message_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = subscription_encrypted_message_success.json; sourceTree = "<group>"; };
 		669D91BCD5DABAFC6327D51E /* SubscribeRouterTests+MessageAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscribeRouterTests+MessageAction.swift"; sourceTree = "<group>"; };
+		6C39C2B294EB03D4EDAB0315 /* PackageAccessTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PackageAccessTests.swift; sourceTree = "<group>"; };
 		79407BBE271D4CFA0032076C /* PubNubContractTests-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "PubNubContractTests-Bridging-Header.h"; path = "Tests/PubNubContractTests/PubNubContractTests-Bridging-Header.h"; sourceTree = SOURCE_ROOT; };
 		79407BBF271D4CFA0032076C /* PubNubContractTestCase.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = PubNubContractTestCase.swift; path = Tests/PubNubContractTests/Support/PubNubContractTestCase.swift; sourceTree = SOURCE_ROOT; };
 		79407BC0271D4CFA0032076C /* PubNubContractCucumberTest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = PubNubContractCucumberTest.m; path = Tests/PubNubContractTests/PubNubContractCucumberTest.m; sourceTree = SOURCE_ROOT; };
@@ -1355,6 +1373,7 @@
 		7A5E00022F00000100A1B2C3 /* AESGCMCryptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AESGCMCryptor.swift; sourceTree = "<group>"; };
 		7A5E00062F00000100A1B2C3 /* AESGCMCryptorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AESGCMCryptorTests.swift; sourceTree = "<group>"; };
 		84AE887D2C0D9CFA009FB148 /* KMPAnyJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KMPAnyJSON.swift; sourceTree = "<group>"; };
+		92D89861A1FB466E07F907D0 /* PubNubServerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PubNubServerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		979DD162B86D78BE9B72DEEF /* Pods-PubNubContractTestsBeta.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PubNubContractTestsBeta.debug.xcconfig"; path = "Target Support Files/Pods-PubNubContractTestsBeta/Pods-PubNubContractTestsBeta.debug.xcconfig"; sourceTree = "<group>"; };
 		98122CED5402A3B8DF3D1E74 /* PubNubDataSyncEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PubNubDataSyncEvent.swift; sourceTree = "<group>"; };
 		9851DCE774C23568C9771F9C /* SubscribeRouterTests+DataSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscribeRouterTests+DataSync.swift"; sourceTree = "<group>"; };
@@ -1368,6 +1387,7 @@
 		A5A574D329C309750065D333 /* leave_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = leave_success.json; sourceTree = "<group>"; };
 		A5F19EE229126D8200F185A9 /* PubNubObjectsUserMetadataContractTestSteps.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PubNubObjectsUserMetadataContractTestSteps.swift; sourceTree = "<group>"; };
 		A657F0570CF9A9B2BD9E4719 /* DataSyncEntityRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncEntityRouter.swift; sourceTree = "<group>"; };
+		AF234B61A276688609B72D74 /* PackageAccessCheck.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PackageAccessCheck.swift; sourceTree = "<group>"; };
 		B4633F013726A54716BF2443 /* TestPubNubFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestPubNubFactory.swift; sourceTree = "<group>"; };
 		B8C37059D7832FBD23470B7C /* subscription_dataSyncChannelDelete_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = subscription_dataSyncChannelDelete_success.json; path = Tests/PubNubUnitTests/Support/Responses/Subscribe/subscription_dataSyncChannelDelete_success.json; sourceTree = SOURCE_ROOT; };
 		BCCCA408812B8BD920DE6401 /* subscription_dataSyncRelationshipUpdate_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = subscription_dataSyncRelationshipUpdate_success.json; path = Tests/PubNubUnitTests/Support/Responses/Subscribe/subscription_dataSyncRelationshipUpdate_success.json; sourceTree = SOURCE_ROOT; };
@@ -1382,7 +1402,6 @@
 		DA7A5C00000000000000000A /* datasync_entity_all_last_page.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_entity_all_last_page.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_entity_all_last_page.json; sourceTree = SOURCE_ROOT; };
 		DA7A5C00000000000000000C /* datasync_entity_all_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_entity_all_success.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_entity_all_success.json; sourceTree = SOURCE_ROOT; };
 		DA7A5C00000000000000000E /* datasync_entity_fetch_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_entity_fetch_success.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_entity_fetch_success.json; sourceTree = SOURCE_ROOT; };
-		DA7A5C0000000000000FF02 /* datasync_entity_put_created_201.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_entity_put_created_201.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_entity_put_created_201.json; sourceTree = SOURCE_ROOT; };
 		DA7A5C000000000000000010 /* datasync_error_400.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_error_400.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_error_400.json; sourceTree = SOURCE_ROOT; };
 		DA7A5C000000000000000012 /* datasync_error_404.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_error_404.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_error_404.json; sourceTree = SOURCE_ROOT; };
 		DA7A5C000000000000000014 /* datasync_error_409.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_error_409.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_error_409.json; sourceTree = SOURCE_ROOT; };
@@ -1408,6 +1427,7 @@
 		DA7A5C00000000000000004F /* DataSyncErrorAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncErrorAPITests.swift; sourceTree = "<group>"; };
 		DA7A5C000000000000000061 /* Subscribable+PubNub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Subscribable+PubNub.swift"; sourceTree = "<group>"; };
 		DA7A5C000000000000000200 /* subscription_unknownMessageType_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = subscription_unknownMessageType_success.json; sourceTree = "<group>"; };
+		DA7A5C0000000000000FF02 /* datasync_entity_put_created_201.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = datasync_entity_put_created_201.json; path = Tests/PubNubUnitTests/Support/Responses/DataSync/datasync_entity_put_created_201.json; sourceTree = SOURCE_ROOT; };
 		DA7B5C000000000000000065 /* data-sync-users.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-users.swift"; sourceTree = "<group>"; };
 		DA7B5C000000000000000066 /* data-sync-channels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-channels.swift"; sourceTree = "<group>"; };
 		DA7B5C000000000000000067 /* data-sync-memberships.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "data-sync-memberships.swift"; sourceTree = "<group>"; };
@@ -1419,6 +1439,8 @@
 		DA7C5C200000000000000001 /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SKILL.md; sourceTree = "<group>"; };
 		DA7C5C200000000000000002 /* unit-tests.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "unit-tests.md"; sourceTree = "<group>"; };
 		DA7C5C200000000000000003 /* integration-tests.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "integration-tests.md"; sourceTree = "<group>"; };
+		DA7C5C300000000000000001 /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SKILL.md; sourceTree = "<group>"; };
+		DA7C5C300000000000000002 /* migration-guide-conventions.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "migration-guide-conventions.md"; sourceTree = "<group>"; };
 		DC7451ADE06BCF20FF55B601 /* subscription_dataSyncChannelCreate_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = subscription_dataSyncChannelCreate_success.json; path = Tests/PubNubUnitTests/Support/Responses/Subscribe/subscription_dataSyncChannelCreate_success.json; sourceTree = SOURCE_ROOT; };
 		DEC76FC1CE0136755794E212 /* subscription_dataSyncMembershipCreate_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = subscription_dataSyncMembershipCreate_success.json; path = Tests/PubNubUnitTests/Support/Responses/Subscribe/subscription_dataSyncMembershipCreate_success.json; sourceTree = SOURCE_ROOT; };
 		DEF53CCD92081E4D134A3D50 /* SubscribeRouterTests+CoreEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SubscribeRouterTests+CoreEvents.swift"; sourceTree = "<group>"; };
@@ -1430,6 +1452,7 @@
 		F663C27813A8D0288A85B9E3 /* subscription_dataSyncEntityDelete_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = subscription_dataSyncEntityDelete_success.json; path = Tests/PubNubUnitTests/Support/Responses/Subscribe/subscription_dataSyncEntityDelete_success.json; sourceTree = SOURCE_ROOT; };
 		F91B282DD20EBA6FB73AB643 /* subscription_dataSyncUserDelete_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = subscription_dataSyncUserDelete_success.json; path = Tests/PubNubUnitTests/Support/Responses/Subscribe/subscription_dataSyncUserDelete_success.json; sourceTree = SOURCE_ROOT; };
 		FB0696E0E433339FBC48D1D3 /* Pods-PubNubContractTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PubNubContractTests.debug.xcconfig"; path = "Target Support Files/Pods-PubNubContractTests/Pods-PubNubContractTests.debug.xcconfig"; sourceTree = "<group>"; };
+		FD426F21C7B30F86CE287B3D /* PubNubServerSDK.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = PubNubServerSDK.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		OBJ_11 /* PubNub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PubNub.swift; sourceTree = "<group>"; };
 		OBJ_15 /* PubNubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PubNubTests.swift; sourceTree = "<group>"; };
 		OBJ_21 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
@@ -1537,6 +1560,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C66AFF69A5A3951F3671C4AE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				13F8C1FC98CAB0A2FACB622B /* PubNubServerSDK.framework in Frameworks */,
+				605C053E74219468A0419B80 /* PubNubSDK.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E45F7A0F70D0C34F35BB8C8E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1B19B5C82C9B46F9C4C590D /* PubNubSDK.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		OBJ_32 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 0;
@@ -1555,6 +1595,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		29652C0A4EA4406174CBD59B /* PubNubServer */ = {
+			isa = PBXGroup;
+			children = (
+				AF234B61A276688609B72D74 /* PackageAccessCheck.swift */,
+			);
+			name = PubNubServer;
+			path = Sources/PubNubServer;
+			sourceTree = SOURCE_ROOT;
+		};
 		352224EC2533979200A5B330 /* Streams */ = {
 			isa = PBXGroup;
 			children = (
@@ -2996,6 +3045,15 @@
 			path = JSON;
 			sourceTree = "<group>";
 		};
+		645AE1E4D065E2E6FC367233 /* PubNubServerUnitTests */ = {
+			isa = PBXGroup;
+			children = (
+				6C39C2B294EB03D4EDAB0315 /* PackageAccessTests.swift */,
+			);
+			name = PubNubServerUnitTests;
+			path = Tests/PubNubServerUnitTests;
+			sourceTree = SOURCE_ROOT;
+		};
 		789DE320D1D8C62DC8BC6126 /* Helpers */ = {
 			isa = PBXGroup;
 			children = (
@@ -3349,23 +3407,6 @@
 			path = "swift-test-writer";
 			sourceTree = "<group>";
 		};
-		DA7C5C300000000000000003 /* references */ = {
-			isa = PBXGroup;
-			children = (
-				DA7C5C300000000000000002 /* migration-guide-conventions.md */,
-			);
-			path = references;
-			sourceTree = "<group>";
-		};
-		DA7C5C300000000000000004 /* swift-migration-guide-writer */ = {
-			isa = PBXGroup;
-			children = (
-				DA7C5C300000000000000001 /* SKILL.md */,
-				DA7C5C300000000000000003 /* references */,
-			);
-			path = "swift-migration-guide-writer";
-			sourceTree = "<group>";
-		};
 		DA7C5C200000000000000006 /* skills */ = {
 			isa = PBXGroup;
 			children = (
@@ -3385,6 +3426,23 @@
 			path = .agents;
 			sourceTree = "<group>";
 		};
+		DA7C5C300000000000000003 /* references */ = {
+			isa = PBXGroup;
+			children = (
+				DA7C5C300000000000000002 /* migration-guide-conventions.md */,
+			);
+			path = references;
+			sourceTree = "<group>";
+		};
+		DA7C5C300000000000000004 /* swift-migration-guide-writer */ = {
+			isa = PBXGroup;
+			children = (
+				DA7C5C300000000000000001 /* SKILL.md */,
+				DA7C5C300000000000000003 /* references */,
+			);
+			path = "swift-migration-guide-writer";
+			sourceTree = "<group>";
+		};
 		DC16575797B99A4004452FDC /* Mocks */ = {
 			isa = PBXGroup;
 			children = (
@@ -3399,6 +3457,7 @@
 			isa = PBXGroup;
 			children = (
 				A5A0A0022E31A00100000002 /* PubNubUnitTests */,
+				645AE1E4D065E2E6FC367233 /* PubNubServerUnitTests */,
 				3558073823145A48005CDD92 /* PubNubIntegrationTests */,
 				79407BBD271D4CDA0032076C /* PubNubContractTests */,
 			);
@@ -3422,6 +3481,8 @@
 				35CA8FFF285A5DAC007C2F65 /* PubNubUserIntTests.xctest */,
 				35CA900F285A5DD0007C2F65 /* PubNubSpaceIntTests.xctest */,
 				35CA901E285A5DE0007C2F65 /* PubNubMembershipIntTests.xctest */,
+				FD426F21C7B30F86CE287B3D /* PubNubServerSDK.framework */,
+				92D89861A1FB466E07F907D0 /* PubNubServerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = BUILT_PRODUCTS_DIR;
@@ -3441,6 +3502,7 @@
 				3DD6AB6E2F87F8A8004196D1 /* Snippets */,
 				DA7C5C000000000000000001 /* Scripts */,
 				OBJ_7 /* Sources */,
+				29652C0A4EA4406174CBD59B /* PubNubServer */,
 				OBJ_12 /* Tests */,
 				OBJ_17 /* Products */,
 				3DBD7CDD58292DFFDF108B95 /* Pods */,
@@ -3497,9 +3559,35 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F68B8B42303A1965D0A00B4E /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		26BEE399FC95328BFE69AD87 /* PubNubServerSDK */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 17A78ED2756CA694C08BAD49 /* Build configuration list for PBXNativeTarget "PubNubServerSDK" */;
+			buildPhases = (
+				F68B8B42303A1965D0A00B4E /* Headers */,
+				D47719A1B8BA19764A221D9A /* Sources */,
+				E45F7A0F70D0C34F35BB8C8E /* Frameworks */,
+				BAB06652DE5D7460F4EDC998 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D1DB0F54DBC4CA5436614707 /* PBXTargetDependency */,
+			);
+			name = PubNubServerSDK;
+			productName = PubNubServerSDK;
+			productReference = FD426F21C7B30F86CE287B3D /* PubNubServerSDK.framework */;
+			productType = "com.apple.product-type.framework";
+		};
 		3558069D23145749005CDD92 /* PubNubIntegration */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3558073423145749005CDD92 /* Build configuration list for PBXNativeTarget "PubNubIntegration" */;
@@ -3725,6 +3813,24 @@
 			productReference = 79657AAB271A13F700BACEC5 /* PubNubContractTestsBeta.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		BB61A2615C4934E28F0F53DC /* PubNubServerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B8B67424FD9350F2241D6826 /* Build configuration list for PBXNativeTarget "PubNubServerTests" */;
+			buildPhases = (
+				86F47C23F0E283F33F978F09 /* Sources */,
+				C66AFF69A5A3951F3671C4AE /* Frameworks */,
+				F651A9257C06D015419712A3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9BBB86DF5830D21ECE8F9AF1 /* PBXTargetDependency */,
+			);
+			name = PubNubServerTests;
+			productName = PubNubServerTests;
+			productReference = 92D89861A1FB466E07F907D0 /* PubNubServerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		"PubNub::PubNub" /* PubNubSDK */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = OBJ_27 /* Build configuration list for PBXNativeTarget "PubNubSDK" */;
@@ -3825,6 +3931,8 @@
 				358B8945284D211200DB0F3D /* PubNubMembership */,
 				358B894E284D211200DB0F3D /* PubNubMembershipTests */,
 				35CA9010285A5DE0007C2F65 /* PubNubMembershipIntTests */,
+				26BEE399FC95328BFE69AD87 /* PubNubServerSDK */,
+				BB61A2615C4934E28F0F53DC /* PubNubServerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -4112,6 +4220,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				79407C01271D519F0032076C /* Features in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BAB06652DE5D7460F4EDC998 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F651A9257C06D015419712A3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4431,6 +4553,22 @@
 				79407BE1271D4CFA0032076C /* PubNubPublishContractTestSteps.swift in Sources */,
 				3D38A0202B35AFBE006928E7 /* PubNubPresenceEngineContractTestSteps.swift in Sources */,
 				79407BE3271D4CFA0032076C /* PubNubHistoryContractTestSteps.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		86F47C23F0E283F33F978F09 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B8127B74C24E42F20579B3A /* PackageAccessTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D47719A1B8BA19764A221D9A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				330B2793ECA01BC083AD7531 /* PackageAccessCheck.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -4840,6 +4978,18 @@
 			target = "PubNub::PubNub" /* PubNubSDK */;
 			targetProxy = 79657A95271A13F700BACEC5 /* PBXContainerItemProxy */;
 		};
+		9BBB86DF5830D21ECE8F9AF1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PubNubServerSDK;
+			target = 26BEE399FC95328BFE69AD87 /* PubNubServerSDK */;
+			targetProxy = 56FEAD233EBD45F045F2A763 /* PBXContainerItemProxy */;
+		};
+		D1DB0F54DBC4CA5436614707 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PubNubSDK;
+			target = "PubNub::PubNub" /* PubNubSDK */;
+			targetProxy = 0FEAF704A3E80790192FBB27 /* PBXContainerItemProxy */;
+		};
 		OBJ_52 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = "PubNub::PubNub" /* PubNubSDK */;
@@ -4848,6 +4998,50 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		13BFE5BA7BF59E8E7BDB92D7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_MODULE_VERIFIER = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PLATFORM_DIR)/Developer/Library/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(inherited)";
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/macosx",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				MARKETING_VERSION = 11.2.2;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++14";
+				OTHER_CFLAGS = "$(inherited)";
+				OTHER_LDFLAGS = "$(inherited)";
+				OTHER_SWIFT_FLAGS = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pubnub.swift.PubNubServerSDK;
+				PRODUCT_MODULE_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_PACKAGE_NAME = PubNubSDK;
+				TARGET_NAME = PubNubServerSDK;
+				TVOS_DEPLOYMENT_TARGET = 13.0;
+				WATCHOS_DEPLOYMENT_TARGET = 6.0;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Release;
+		};
 		3558073523145749005CDD92 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -5632,6 +5826,86 @@
 			};
 			name = Release;
 		};
+		61A6CFC261B19F71E441E315 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_MODULE_VERIFIER = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PLATFORM_DIR)/Developer/Library/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(inherited)";
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(TOOLCHAIN_DIR)/usr/lib/swift/macosx",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				MARKETING_VERSION = 11.2.2;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++14";
+				OTHER_CFLAGS = "$(inherited)";
+				OTHER_LDFLAGS = "$(inherited)";
+				OTHER_SWIFT_FLAGS = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pubnub.swift.PubNubServerSDK;
+				PRODUCT_MODULE_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_PACKAGE_NAME = PubNubSDK;
+				TARGET_NAME = PubNubServerSDK;
+				TVOS_DEPLOYMENT_TARGET = 13.0;
+				WATCHOS_DEPLOYMENT_TARGET = 6.0;
+				XROS_DEPLOYMENT_TARGET = 1.0;
+			};
+			name = Debug;
+		};
+		6A4E346C41D1236F4D1094D6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = "";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PLATFORM_DIR)/Developer/Library/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(inherited)";
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				OTHER_CFLAGS = "$(inherited)";
+				OTHER_LDFLAGS = "$(inherited)";
+				OTHER_SWIFT_FLAGS = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pubnub.swift.PubNubServerTests;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				TARGET_NAME = PubNubServerTests;
+				TVOS_DEPLOYMENT_TARGET = 13.0;
+				WATCHOS_DEPLOYMENT_TARGET = 6.0;
+			};
+			name = Release;
+		};
 		7941EF3E270E433F0054D9EF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = FB0696E0E433339FBC48D1D3 /* Pods-PubNubContractTests.debug.xcconfig */;
@@ -5796,6 +6070,42 @@
 			};
 			name = Release;
 		};
+		9E286F415A090E2BD0289800 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = "";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PLATFORM_DIR)/Developer/Library/Frameworks",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = "$(inherited)";
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@loader_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.15;
+				OTHER_CFLAGS = "$(inherited)";
+				OTHER_LDFLAGS = "$(inherited)";
+				OTHER_SWIFT_FLAGS = "$(inherited)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pubnub.swift.PubNubServerTests;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				TARGET_NAME = PubNubServerTests;
+				TVOS_DEPLOYMENT_TARGET = 13.0;
+				WATCHOS_DEPLOYMENT_TARGET = 6.0;
+			};
+			name = Debug;
+		};
 		OBJ_28 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -5832,6 +6142,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_PACKAGE_NAME = PubNubSDK;
 				TARGET_NAME = PubNubSDK;
 				TVOS_DEPLOYMENT_TARGET = 13.0;
 				WATCHOS_DEPLOYMENT_TARGET = 6.0;
@@ -5875,6 +6186,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_PACKAGE_NAME = PubNubSDK;
 				TARGET_NAME = PubNubSDK;
 				TVOS_DEPLOYMENT_TARGET = 13.0;
 				WATCHOS_DEPLOYMENT_TARGET = 6.0;
@@ -6070,6 +6382,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		17A78ED2756CA694C08BAD49 /* Build configuration list for PBXNativeTarget "PubNubServerSDK" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				13BFE5BA7BF59E8E7BDB92D7 /* Release */,
+				61A6CFC261B19F71E441E315 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		3558073423145749005CDD92 /* Build configuration list for PBXNativeTarget "PubNubIntegration" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -6183,6 +6504,15 @@
 			buildConfigurations = (
 				79657AA9271A13F700BACEC5 /* Debug */,
 				79657AAA271A13F700BACEC5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B8B67424FD9350F2241D6826 /* Build configuration list for PBXNativeTarget "PubNubServerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6A4E346C41D1236F4D1094D6 /* Release */,
+				9E286F415A090E2BD0289800 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
