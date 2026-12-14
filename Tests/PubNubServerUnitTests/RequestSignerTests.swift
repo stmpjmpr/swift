@@ -176,6 +176,40 @@ final class RequestSignerTests: XCTestCase {
     XCTAssertEqual(queryValue("signature", in: signed), "v2.SAlIoXeOgV7dA55gTdtrnA2pEl9fhwxmR7HsZNIrVpo")
   }
 
+  func test_Signed_PostPublishWithDifferentBody_ProducesSameSignature() throws {
+    let request = try makeRequest(
+      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/channel/0?pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user",
+      method: "POST",
+      body: #"{"text":"a different and much longer message"}"#
+    )
+
+    let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
+
+    XCTAssertEqual(queryValue("signature", in: signed), "v2.SAlIoXeOgV7dA55gTdtrnA2pEl9fhwxmR7HsZNIrVpo")
+  }
+
+  func test_Signed_GetPublishWithoutBody_MatchesPostPublishSignature() throws {
+    let request = try makeRequest(
+      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/channel/0?pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"
+    )
+
+    let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
+
+    XCTAssertEqual(queryValue("signature", in: signed), "v2.SAlIoXeOgV7dA55gTdtrnA2pEl9fhwxmR7HsZNIrVpo")
+  }
+
+  func test_Signed_CompressedPublishWithMetaAndEncodedChannel_IsSignedAsGetWithoutBody() throws {
+    let request = try makeRequest(
+      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/ch%20%C3%BC/0?meta=%7B%22k%22%3A%22v%22%7D&store=1&ttl=24&uuid=user",
+      method: "POST",
+      body: #"{"text":"compressed publish"}"#
+    )
+
+    let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
+
+    XCTAssertEqual(queryValue("signature", in: signed), "v2.9ogCTAelAdmE0iCcrOUW492KiSoOgIhxYwtcQv9uXYc")
+  }
+
   func test_Signed_QueryValueWithReservedCharacters_EncodesThemCanonically() throws {
     let request = try makeRequest(
       "https://ps.pndsn.com/v2/presence/sub-key/sub-c-key/channel/ch?filter=a%20b!~*'(),/&pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"

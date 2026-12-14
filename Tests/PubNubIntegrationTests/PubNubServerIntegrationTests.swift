@@ -38,6 +38,31 @@ final class PubNubServerIntegrationTests: XCTestCase {
     wait(for: [publishExpect], timeout: 10.0)
   }
 
+  func test_CompressedPublish_FromServerClientOnSignatureEnforcingKeyset_ReturnsTimetoken() throws {
+    let publishExpect = XCTestExpectation(description: "Compressed publish response")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let channel = randomString()
+
+    defer {
+      waitForCompletion {
+        server.pubnub.deleteMessageHistory(from: channel, completion: $0)
+      }
+    }
+
+    server.pubnub.publish(channel: channel, message: ["text": "signed compressed publish"], shouldCompress: true) { result in
+      switch result {
+      case let .success(timetoken):
+        XCTAssertGreaterThan(timetoken, 0)
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      publishExpect.fulfill()
+    }
+
+    wait(for: [publishExpect], timeout: 10.0)
+  }
+
   func test_Publish_FromServerClientWithAllLogLevels_NeverLogsSecretKey() throws {
     let publishExpect = XCTestExpectation(description: "Publish response")
     let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
