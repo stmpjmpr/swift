@@ -49,3 +49,24 @@ server.grantToken(
   }
 }
 // snippet.end
+
+// snippet.grant-token-datasync
+// Issues a Token, valid for 60 minutes, that lets the User ID "thomas_anderson" read and change
+// the DataSync entities and relationships whose IDs start with "fleet-", and read their memberships
+server.grantToken(
+  ttl: 60,
+  authorizedUserId: "thomas_anderson",
+  patterns: PubNubServer.TokenResources(
+    dataSyncEntities: ["^fleet-.*": [.get, .create, .update, .delete]],
+    dataSyncRelationships: ["^fleet-.*": [.get, .create, .update, .delete]],
+    dataSyncMemberships: ["^fleet-.*": .get]
+  )
+) { result in
+  switch result {
+  case let .success(token):
+    print("Granted Token: \(token)")
+  case let .failure(error):
+    print("Grant Token failed: \(error.localizedDescription)")
+  }
+}
+// snippet.end
