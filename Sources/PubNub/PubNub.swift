@@ -52,7 +52,7 @@ public class PubNub {
       subscribeSession: subscribeSession,
       fileSession: fileSession,
       logger: logger,
-      appendedRequestOperators: []
+      appendedRequestOperator: nil
     )
   }
 
@@ -77,7 +77,7 @@ public class PubNub {
       subscribeSession: nil,
       fileSession: nil,
       logger: logger,
-      appendedRequestOperators: [requestOperator]
+      appendedRequestOperator: requestOperator
     )
   }
 
@@ -87,7 +87,7 @@ public class PubNub {
     subscribeSession: SessionReplaceable?,
     fileSession: URLSessionReplaceable?,
     logger: PubNubLogger,
-    appendedRequestOperators: [RequestOperator]
+    appendedRequestOperator: RequestOperator?
   ) {
     let container = DependencyContainer(instanceID: UUID(), configuration: configuration)
     let loggerWithInstanceId = logger.clone(withPubNubInstanceId: container.instanceID)
@@ -96,7 +96,7 @@ public class PubNub {
     container.register(value: session, forKey: DefaultHTTPSessionDependencyKey.self)
     container.register(value: subscribeSession, forKey: HTTPSubscribeSessionDependencyKey.self)
     container.register(value: fileSession, forKey: FileURLSessionDependencyKey.self)
-    container.register(value: appendedRequestOperators, forKey: AppendedRequestOperatorsDependencyKey.self)
+    container.register(value: appendedRequestOperator, forKey: AppendedRequestOperatorDependencyKey.self)
 
     self.init(container: container)
   }
