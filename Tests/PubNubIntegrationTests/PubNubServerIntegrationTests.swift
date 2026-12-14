@@ -15,8 +15,7 @@ import PubNubServerSDK
 final class PubNubServerIntegrationTests: XCTestCase {
   func test_Publish_FromServerClientOnSignatureEnforcingKeyset_ReturnsTimetoken() throws {
     let publishExpect = XCTestExpectation(description: "Publish response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let server = makeServer()
     let channel = randomString()
 
     defer {
@@ -40,8 +39,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
   func test_CompressedPublish_FromServerClientOnSignatureEnforcingKeyset_ReturnsTimetoken() throws {
     let publishExpect = XCTestExpectation(description: "Compressed publish response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let server = makeServer()
     let channel = randomString()
 
     defer {
@@ -65,13 +63,9 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
   func test_Publish_FromServerClientWithAllLogLevels_NeverLogsSecretKey() throws {
     let publishExpect = XCTestExpectation(description: "Publish response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let credentials = makeCredentials()
     let logWriter = MockLogWriter()
-    let server = PubNubServer(
-      configuration: makeConfiguration(from: credentials),
-      secretKey: credentials.secretKey,
-      logger: PubNubLogger(levels: .all, writers: [logWriter])
-    )
+    let server = makeServer(credentials: credentials, logWriter: logWriter)
     let channel = randomString()
 
     defer {
@@ -99,8 +93,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
   func test_Subscribe_FromServerClientOnSignatureEnforcingKeyset_ReceivesPublishedMessage() throws {
     let publishExpect = XCTestExpectation(description: "Publish response")
     let messageExpect = XCTestExpectation(description: "Message received")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let server = makeServer()
     let channel = randomString()
 
     defer {
@@ -131,7 +124,6 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
   func test_Subscribe_FromServerClientOnSignatureEnforcingKeyset_HeartbeatSucceeds() throws {
     let heartbeatExpect = XCTestExpectation(description: "Heartbeat response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
     let logWriter = ExpectorNetworkResponseLogWriter { response in
       guard response.url.contains("/heartbeat") else {
         return
@@ -139,11 +131,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
       XCTAssertEqual(response.status, 200)
       heartbeatExpect.fulfill()
     }
-    let server = PubNubServer(
-      configuration: makeConfiguration(from: credentials),
-      secretKey: credentials.secretKey,
-      logger: PubNubLogger(levels: .all, writers: [logWriter])
-    )
+    let server = makeServer(logWriter: logWriter)
     let channel = randomString()
 
     defer { server.pubnub.unsubscribeAll() }
@@ -155,7 +143,6 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
   func test_Unsubscribe_FromServerClientOnSignatureEnforcingKeyset_LeaveSucceeds() throws {
     let leaveExpect = XCTestExpectation(description: "Leave response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
     let logWriter = ExpectorNetworkResponseLogWriter { response in
       guard response.url.contains("/leave") else {
         return
@@ -163,11 +150,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
       XCTAssertEqual(response.status, 200)
       leaveExpect.fulfill()
     }
-    let server = PubNubServer(
-      configuration: makeConfiguration(from: credentials),
-      secretKey: credentials.secretKey,
-      logger: PubNubLogger(levels: .all, writers: [logWriter])
-    )
+    let server = makeServer(logWriter: logWriter)
     let channel = randomString()
     server.pubnub.subscribeSynchronously(to: [channel])
 
@@ -178,8 +161,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
   func test_GrantToken_WithChannelsGroupsAndUserIds_ParsesBackWithSamePermissions() throws {
     let grantExpect = XCTestExpectation(description: "Grant Token response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let server = makeServer()
     let authorizedUserId = randomString()
     let channel = randomString()
     let channelGroup = randomString()
@@ -230,8 +212,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
   func test_RevokeToken_WithGrantedToken_CompletesSuccessfully() throws {
     let revokeExpect = XCTestExpectation(description: "Revoke Token response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let server = makeServer()
     let channel = randomString()
 
     server.grantToken(ttl: 15, resources: PubNubServer.TokenResources(channels: [channel: .read])) { grantResult in
@@ -257,8 +238,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
   func test_GrantToken_WithDataSyncResourcesAndPatterns_ParsesBackWithSameDataSyncPermissions() throws {
     let grantExpect = XCTestExpectation(description: "Grant Token response")
-    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let server = makeServer()
     let entityId = randomString()
     let relationshipId = randomString()
     let membershipId = randomString()
@@ -305,13 +285,26 @@ final class PubNubServerIntegrationTests: XCTestCase {
 // MARK: - Helpers
 
 private extension PubNubServerIntegrationTests {
-  /// A configuration with no Auth Key or Token, so only the Signature authorizes its requests
-  func makeConfiguration(from credentials: DataSyncTestCredentials) -> PubNubConfiguration {
-    PubNubConfiguration(
+  func makeCredentials() -> DataSyncTestCredentials {
+    DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+  }
+
+  /// A server client with a fresh User ID and no Auth Key or Token, so only the Signature authorizes its requests
+  ///
+  /// - Parameter logWriter: Receives the client's log messages at every level, when set
+  func makeServer(credentials: DataSyncTestCredentials? = nil, logWriter: LogWriter? = nil) -> PubNubServer {
+    let credentials = credentials ?? makeCredentials()
+    let configuration = PubNubConfiguration(
       publishKey: credentials.publishKey,
       subscribeKey: credentials.subscribeKey,
       userId: randomString(),
       origin: credentials.origin
+    )
+
+    return PubNubServer(
+      configuration: configuration,
+      secretKey: credentials.secretKey,
+      logger: logWriter.map { PubNubLogger(levels: .all, writers: [$0]) } ?? PubNubLogger.defaultLogger()
     )
   }
 }
