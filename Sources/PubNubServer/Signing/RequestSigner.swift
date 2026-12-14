@@ -45,7 +45,8 @@ struct RequestSigner: RequestOperator {
   /// - Parameters:
   ///   - request: The request exactly as it will be sent
   ///   - timestamp: Unix time in whole seconds
-  /// - Throws: A `PubNubError` with the `.requestMutatorFailure` reason if the request has no valid URL
+  /// - Throws: A `PubNubError` with the `.requestMutatorFailure` reason if the request has no valid URL,
+  ///   or if its body is signed and isn't valid UTF-8
   func signed(_ request: URLRequest, timestamp: Int) throws -> URLRequest {
     guard let url = request.url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
       throw PubNubError(.requestMutatorFailure, additional: ["Unable to sign a request without a valid URL"])
@@ -61,12 +62,13 @@ struct RequestSigner: RequestOperator {
 
     // Publish is signed as GET without a body, whatever its method, matching the JavaScript SDK
     let method = path.hasPrefix("/publish") ? "GET" : request.httpMethod ?? "GET"
+    let body = try Self.signedBody(of: request, method: method)
     let stringToSign = [
       method,
       publishKey,
       path,
       Self.canonicalQuery(from: queryItems)
-    ].joined(separator: "\n") + "\n" + Self.signedBody(of: request, method: method)
+    ].joined(separator: "\n") + "\n" + body
 
     queryItems.append(URLQueryItem(name: "signature", value: signature(for: stringToSign)))
     components.percentEncodedQueryItems = queryItems
@@ -99,11 +101,37 @@ private extension RequestSigner {
   /// Methods whose body is part of the string to sign
   static let methodsWithSignedBody: Set<String> = ["POST", "PATCH", "PUT"]
 
-  static func signedBody(of request: URLRequest, method: String) -> String {
+  /// The body as it goes into the string to sign: its UTF-8 text, byte for byte, or empty if it isn't signed.
+  ///
+  /// - Throws: A `PubNubError` with the `.requestMutatorFailure` reason if a signed body isn't valid UTF-8,
+  ///   because the Signature is defined over the body as UTF-8 text
+  static func signedBody(of request: URLRequest, method: String) throws -> String {
     guard methodsWithSignedBody.contains(method), let body = request.httpBody else {
       return ""
     }
-    return String(decoding: body, as: UTF8.self)
+    guard let text = utf8Text(of: body) else {
+      throw PubNubError(.requestMutatorFailure, additional: ["Unable to sign a request body that isn't valid UTF-8"])
+    }
+    return text
+  }
+
+  /// Decodes `data` as UTF-8 without repairing invalid bytes or dropping a byte order mark,
+  /// unlike `String(data:encoding:)`, which strips a leading byte order mark.
+  static func utf8Text(of data: Data) -> String? {
+    var decoder = UTF8()
+    var bytes = data.makeIterator()
+    var scalars = String.UnicodeScalarView()
+
+    while true {
+      switch decoder.decode(&bytes) {
+      case let .scalarValue(scalar):
+        scalars.append(scalar)
+      case .emptyInput:
+        return String(scalars)
+      case .error:
+        return nil
+      }
+    }
   }
 }
 
