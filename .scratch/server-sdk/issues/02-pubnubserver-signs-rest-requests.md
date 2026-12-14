@@ -18,3 +18,7 @@ Spec: `.scratch/server-sdk/spec.md` (Signing; Public API; Seams 1, 3, 4).
 - [ ] Integration test: a GET publish from a `PubNubServer` client succeeds on a keyset that enforces Signatures.
 - [ ] DocC on all public Server SDK symbols, including a note that a per-call custom session bypasses Signing.
 - [ ] A compiled "create a server client" snippet in the Access Manager snippets area.
+
+## Comments
+
+From ticket 01: delete the placeholder `Sources/PubNubServer/PackageAccessCheck.swift` and its test `Tests/PubNubServerUnitTests/PackageAccessTests.swift` once `PubNubServer` uses a `package` declaration. The `package` access on `PubNubError.init(_:router:...)` and `PubNubError.CorrelationIdentifier` stays.
