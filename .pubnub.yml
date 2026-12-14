@@ -4,6 +4,15 @@ scm: github.com/pubnub/swift
 version: "11.2.2"
 schema: 1
 changelog:
+  - date: 2026-12-14
+    version: Unreleased
+    changes:
+      - type: feature
+        text: "Add the `PubNubServerSDK` library for trusted server environments. A `PubNubServer` client is created with a Secret Key and signs every request it sends, including subscribe, heartbeat and leave."
+      - type: feature
+        text: "Add `PubNubServer.grantToken` to grant Access Manager Tokens on channels, channel groups, User IDs and DataSync entities, relationships and memberships, by name or by pattern."
+      - type: feature
+        text: "Add `PubNubServer.revokeToken` to revoke Access Manager Tokens."
   - date: 2026-12-11
     version: 11.2.2
     changes:
@@ -784,6 +793,9 @@ features:
   access:
     - ACCESS-PARSE-TOKEN
     - ACCESS-SET-TOKEN
+    - ACCESS-GRANT-TOKEN
+    - ACCESS-REVOKE-TOKEN
+    - ACCESS-SECRET-KEY-ALL-ACCESS
   channel-groups:
     - CHANNEL-GROUPS-ADD-CHANNELS
     - CHANNEL-GROUPS-REMOVE-CHANNELS
