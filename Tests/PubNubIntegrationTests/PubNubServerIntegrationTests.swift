@@ -38,6 +38,31 @@ final class PubNubServerIntegrationTests: XCTestCase {
     wait(for: [publishExpect], timeout: 10.0)
   }
 
+  func test_CompressedPublish_FromServerClientOnSignatureEnforcingKeyset_ReturnsTimetoken() throws {
+    let publishExpect = XCTestExpectation(description: "Compressed publish response")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let channel = randomString()
+
+    defer {
+      waitForCompletion {
+        server.pubnub.deleteMessageHistory(from: channel, completion: $0)
+      }
+    }
+
+    server.pubnub.publish(channel: channel, message: ["text": "signed compressed publish"], shouldCompress: true) { result in
+      switch result {
+      case let .success(timetoken):
+        XCTAssertGreaterThan(timetoken, 0)
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      publishExpect.fulfill()
+    }
+
+    wait(for: [publishExpect], timeout: 10.0)
+  }
+
   func test_Publish_FromServerClientWithAllLogLevels_NeverLogsSecretKey() throws {
     let publishExpect = XCTestExpectation(description: "Publish response")
     let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
@@ -69,6 +94,86 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
     XCTAssertFalse(logWriter.messages.isEmpty)
     XCTAssertFalse(logWriter.messages.contains { $0.contains(credentials.secretKey) })
+  }
+
+  func test_Subscribe_FromServerClientOnSignatureEnforcingKeyset_ReceivesPublishedMessage() throws {
+    let publishExpect = XCTestExpectation(description: "Publish response")
+    let messageExpect = XCTestExpectation(description: "Message received")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let channel = randomString()
+
+    defer {
+      server.pubnub.unsubscribeAll()
+      waitForCompletion {
+        server.pubnub.deleteMessageHistory(from: channel, completion: $0)
+      }
+    }
+
+    server.pubnub.onMessage = { message in
+      XCTAssertEqual(message.channel, channel)
+      XCTAssertEqual(message.payload.stringOptional, "signed subscribe")
+      messageExpect.fulfill()
+    }
+    server.pubnub.subscribeSynchronously(to: [channel])
+    server.pubnub.publish(channel: channel, message: "signed subscribe") { result in
+      switch result {
+      case .success:
+        break
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      publishExpect.fulfill()
+    }
+
+    wait(for: [publishExpect, messageExpect], timeout: 10.0)
+  }
+
+  func test_Subscribe_FromServerClientOnSignatureEnforcingKeyset_HeartbeatSucceeds() throws {
+    let heartbeatExpect = XCTestExpectation(description: "Heartbeat response")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let logWriter = MockNetworkResponseLogWriter { response in
+      guard response.url.contains("/heartbeat") else {
+        return
+      }
+      XCTAssertEqual(response.status, 200)
+      heartbeatExpect.fulfill()
+    }
+    let server = PubNubServer(
+      configuration: makeConfiguration(from: credentials),
+      secretKey: credentials.secretKey,
+      logger: PubNubLogger(levels: .all, writers: [logWriter])
+    )
+    let channel = randomString()
+
+    defer { server.pubnub.unsubscribeAll() }
+
+    server.pubnub.subscribe(to: [channel])
+
+    wait(for: [heartbeatExpect], timeout: 10.0)
+  }
+
+  func test_Unsubscribe_FromServerClientOnSignatureEnforcingKeyset_LeaveSucceeds() throws {
+    let leaveExpect = XCTestExpectation(description: "Leave response")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let logWriter = MockNetworkResponseLogWriter { response in
+      guard response.url.contains("/leave") else {
+        return
+      }
+      XCTAssertEqual(response.status, 200)
+      leaveExpect.fulfill()
+    }
+    let server = PubNubServer(
+      configuration: makeConfiguration(from: credentials),
+      secretKey: credentials.secretKey,
+      logger: PubNubLogger(levels: .all, writers: [logWriter])
+    )
+    let channel = randomString()
+    server.pubnub.subscribeSynchronously(to: [channel])
+
+    server.pubnub.unsubscribe(from: [channel])
+
+    wait(for: [leaveExpect], timeout: 10.0)
   }
 
   func test_GrantToken_WithChannelsGroupsAndUserIds_ParsesBackWithSamePermissions() throws {

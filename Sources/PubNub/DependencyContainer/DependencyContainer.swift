@@ -253,7 +253,11 @@ struct HTTPSubscribeSessionDependencyKey: DependencyKey {
   }
 
   static func onValueResolved(value: SessionReplaceable, in container: DependencyContainer) {
-    updateSession(session: value, with: [container.instanceIDOperator].compactMap { $0 }, and: container.logger)
+    updateSession(
+      session: value,
+      with: [container.instanceIDOperator].compactMap { $0 } + container.appendedRequestOperators,
+      and: container.logger
+    )
   }
 }
 
@@ -272,7 +276,11 @@ struct HTTPPresenceSessionDependencyKey: DependencyKey {
     )
   }
   static func onValueResolved(value: SessionReplaceable, in container: DependencyContainer) {
-    updateSession(session: value, with: [container.instanceIDOperator].compactMap { $0 }, and: container.logger)
+    updateSession(
+      session: value,
+      with: [container.instanceIDOperator].compactMap { $0 } + container.appendedRequestOperators,
+      and: container.logger
+    )
   }
 }
 
