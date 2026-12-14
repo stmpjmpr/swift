@@ -54,15 +54,8 @@ public extension PubNubServer {
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 
-    // No per-request retry operator, and the router is exempt from the session's automatic retry:
-    // Grant Token is never retried automatically
-    (requestConfig.customSession ?? pubnub.networkSession).route(
-      router,
-      requestOperator: nil,
-      responseDecoder: GrantTokenResponseDecoder(),
-      responseQueue: requestConfig.responseQueue
-    ) { result in
-      completion(result.map { $0.payload.data.token })
+    route(router, responseDecoder: GrantTokenResponseDecoder(), custom: requestConfig) { result in
+      completion(result.map(\.data.token))
     }
   }
 }

@@ -12,7 +12,7 @@ import Foundation
 import PubNubSDK
 
 /// Builds the Grant Token request: `POST /v3/pam/{subscribeKey}/grant` with a JSON body.
-struct GrantTokenRouter: AutomaticRetryExemptRouter {
+struct GrantTokenRouter: AccessManagerRouter {
   let ttl: Int
   let authorizedUserId: String?
   let resources: PubNubServer.TokenResources
@@ -36,15 +36,11 @@ struct GrantTokenRouter: AutomaticRetryExemptRouter {
     self.configuration = configuration
   }
 
-  // Access Manager has no `PubNubService` case, and adding one would change the Core SDK's public API
-  var service: PubNubService { .unknown }
   var category: String { "Grant Token" }
   var method: HTTPMethod { .post }
-  // `.none` keeps the client's own Auth Key or Token out of the request
-  var pamVersion: PAMVersionRequirement { .none }
 
   var path: Result<String, Error> {
-    .success("/v3/pam/\(configuration.subscribeKey)/grant")
+    .success(grantPath)
   }
 
   var queryItems: Result<[URLQueryItem], Error> {

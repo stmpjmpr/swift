@@ -42,14 +42,7 @@ public extension PubNubServer {
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 
-    // No per-request retry operator, and the router is exempt from the session's automatic retry:
-    // Revoke Token is never retried automatically
-    (requestConfig.customSession ?? pubnub.networkSession).route(
-      router,
-      requestOperator: nil,
-      responseDecoder: GenericServiceResponseDecoder(),
-      responseQueue: requestConfig.responseQueue
-    ) { result in
+    route(router, responseDecoder: GenericServiceResponseDecoder(), custom: requestConfig) { result in
       completion?(result.map { _ in () })
     }
   }
