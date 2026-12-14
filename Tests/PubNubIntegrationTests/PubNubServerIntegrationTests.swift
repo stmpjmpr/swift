@@ -263,6 +263,15 @@ final class PubNubServerIntegrationTests: XCTestCase {
     let relationshipId = randomString()
     let membershipId = randomString()
     let entityPattern = "^\(randomString())-.*"
+    var grantedToken: String?
+
+    defer {
+      if let grantedToken {
+        waitForCompletion {
+          server.revokeToken(grantedToken, completion: $0)
+        }
+      }
+    }
 
     server.grantToken(
       ttl: 15,
@@ -275,6 +284,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
     ) { result in
       switch result {
       case let .success(token):
+        grantedToken = token
         let parsed = server.pubnub.parse(token: token)
         XCTAssertEqual(parsed?.resources.dataSyncEntities, [entityId: [.get, .update]])
         XCTAssertEqual(parsed?.resources.dataSyncRelationships, [relationshipId: [.get, .create, .delete]])
