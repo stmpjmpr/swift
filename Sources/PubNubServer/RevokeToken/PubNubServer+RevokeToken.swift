@@ -22,6 +22,8 @@ public extension PubNubServer {
   /// (`PubNubError.Reason.missingRequiredParameter`). Access Manager judges every other Token, and its
   /// rejections fail with the same `PubNubError` reasons as other requests.
   ///
+  /// A failed request isn't retried automatically, whatever the configuration's `automaticRetry`.
+  ///
   /// - Important: Token revocation is disabled by default. Enable it for the keyset in the Admin Portal.
   ///
   /// - Parameters:
@@ -40,7 +42,8 @@ public extension PubNubServer {
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 
-    // No per-request retry operator: Revoke Token doesn't use automatic retry
+    // No per-request retry operator, and the router is exempt from the session's automatic retry:
+    // Revoke Token is never retried automatically
     (requestConfig.customSession ?? pubnub.networkSession).route(
       router,
       requestOperator: nil,

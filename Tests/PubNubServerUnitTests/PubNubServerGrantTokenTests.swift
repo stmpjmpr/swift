@@ -121,6 +121,63 @@ extension PubNubServerGrantTokenTests {
   }
 }
 
+// MARK: - Automatic retry
+
+extension PubNubServerGrantTokenTests {
+  func test_GrantToken_WithServerErrorOnRetryingSession_CompletesWithoutRetrying() {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let server = makeServer()
+    let sessionStream = MockSessionStream()
+    let session = makeStubSession(
+      statusCode: 500,
+      body: #"{"status":500,"error":true,"message":"Internal Server Error"}"#,
+      retrying: AutomaticRetry(),
+      sessionStream: sessionStream
+    )
+
+    server.grantToken(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["ch-1": .read]),
+      custom: PubNub.RequestConfiguration(customSession: session)
+    ) { result in
+      switch result {
+      case .success:
+        XCTFail("Grant Token unexpectedly succeeded")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .internalServiceError)
+        XCTAssertEqual(sessionStream.retryCount, 0)
+      }
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 1.0)
+  }
+
+  func test_GrantToken_WithNetworkErrorOnRetryingSession_CompletesWithoutRetrying() {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let server = makeServer()
+    let sessionStream = MockSessionStream()
+    let session = makeStubSession(failingWith: .timedOut, retrying: AutomaticRetry(), sessionStream: sessionStream)
+
+    server.grantToken(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["ch-1": .read]),
+      custom: PubNub.RequestConfiguration(customSession: session)
+    ) { result in
+      switch result {
+      case .success:
+        XCTFail("Grant Token unexpectedly succeeded")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .timedOut)
+        XCTAssertEqual(sessionStream.retryCount, 0)
+      }
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 1.0)
+  }
+}
+
 // MARK: - Helpers
 
 private extension PubNubServerGrantTokenTests {

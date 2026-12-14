@@ -4,7 +4,7 @@ status: accepted
 
 # `package` access for the hooks the Server SDK needs
 
-The Server SDK needs a few Core SDK internals: a hook that adds a request operator last on every built-in session (REST, subscribe, presence), a `PubNubError` initializer, and the default query items. We expose them with Swift's `package` access level (SE-0386, Swift 5.9) rather than `public` or `@_spi`, so they are visible only to modules in this package and the Core SDK's public API is unchanged.
+The Server SDK needs a few Core SDK internals: a hook that adds a request operator last on every built-in session (REST, subscribe, presence), a `PubNubError` initializer, the default query items, and a marker protocol for routers that `AutomaticRetry` never retries (so Grant Token and Revoke Token stay out of automatic retry without a new public `AutomaticRetry.Endpoint` case). We expose them with Swift's `package` access level (SE-0386, Swift 5.9) rather than `public` or `@_spi`, so they are visible only to modules in this package and the Core SDK's public API is unchanged.
 
 ## Considered Options
 

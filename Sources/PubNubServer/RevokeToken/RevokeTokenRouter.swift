@@ -14,7 +14,7 @@ import PubNubSDK
 /// Builds the Revoke Token request: `DELETE /v3/pam/{subscribeKey}/grant/{token}` with no body.
 ///
 /// The Token is percent-encoded in the path with the canonical Access Manager encoding.
-struct RevokeTokenRouter: HTTPRouter {
+struct RevokeTokenRouter: AutomaticRetryExemptRouter {
   let token: String
   let configuration: RouterConfiguration
 

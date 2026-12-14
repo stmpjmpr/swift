@@ -89,6 +89,35 @@ extension PubNubServerRevokeTokenTests {
   }
 }
 
+// MARK: - Automatic retry
+
+extension PubNubServerRevokeTokenTests {
+  func test_RevokeToken_WithServerErrorOnRetryingSession_CompletesWithoutRetrying() {
+    let revokeExpect = XCTestExpectation(description: "Revoke Token response")
+    let server = makeServer()
+    let sessionStream = MockSessionStream()
+    let session = makeStubSession(
+      statusCode: 500,
+      body: #"{"status":500,"error":true,"message":"Internal Server Error"}"#,
+      retrying: AutomaticRetry(),
+      sessionStream: sessionStream
+    )
+
+    server.revokeToken("p0F2AkF0Gl_token", custom: PubNub.RequestConfiguration(customSession: session)) { result in
+      switch result {
+      case .success:
+        XCTFail("Revoke Token unexpectedly succeeded")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .internalServiceError)
+        XCTAssertEqual(sessionStream.retryCount, 0)
+      }
+      revokeExpect.fulfill()
+    }
+
+    wait(for: [revokeExpect], timeout: 1.0)
+  }
+}
+
 // MARK: - Helpers
 
 private extension PubNubServerRevokeTokenTests {

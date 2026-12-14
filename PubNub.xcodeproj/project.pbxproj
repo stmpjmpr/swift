@@ -23,6 +23,7 @@
 
 /* Begin PBXBuildFile section */
 		0CEDB7EA6576EED6E2DD27EE /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC69BE987BF85B2CB7E9301 /* StubURLProtocol.swift */; };
+		EC7E4A82F6A8CDC2CDAB91D5 /* MockSessionStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60006CEB9941B326ADDBAAC /* MockSessionStream.swift */; };
 		0162B986DE5A8773D6F8C8A0 /* Pods_PubNubContractTestsBeta.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E812941F9706B958CD448B54 /* Pods_PubNubContractTestsBeta.framework */; };
 		068A1B598254DB25ADFB822B /* PubNubAppendedRequestOperatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0C4E13A71569627A944950 /* PubNubAppendedRequestOperatorTests.swift */; };
 		0CF3395042040D6C748C9242 /* MockLogWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBAC752B73A314E0898F73F7 /* MockLogWriter.swift */; };
@@ -800,6 +801,7 @@
 
 /* Begin PBXFileReference section */
 		AFC69BE987BF85B2CB7E9301 /* StubURLProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
+		D60006CEB9941B326ADDBAAC /* MockSessionStream.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MockSessionStream.swift; sourceTree = "<group>"; };
 		01B74E96C4C209D0D810E15D /* subscription_dataSyncEntityUpdate_success.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = subscription_dataSyncEntityUpdate_success.json; path = Tests/PubNubUnitTests/Support/Responses/Subscribe/subscription_dataSyncEntityUpdate_success.json; sourceTree = SOURCE_ROOT; };
 		01BFE10F1FA3723DE2556979 /* DataSyncMembershipRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSyncMembershipRouter.swift; sourceTree = "<group>"; };
 		01F80D9221FA218C6E7D5572 /* Pods-PubNubContractTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PubNubContractTests.release.xcconfig"; path = "Target Support Files/Pods-PubNubContractTests/Pods-PubNubContractTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -3133,6 +3135,7 @@
 			isa = PBXGroup;
 			children = (
 				AFC69BE987BF85B2CB7E9301 /* StubURLProtocol.swift */,
+				D60006CEB9941B326ADDBAAC /* MockSessionStream.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -4668,6 +4671,7 @@
 				86A45D8A4CAA97E8ED51D17C /* RevokeTokenRouterTests.swift in Sources */,
 				C33D37EBDCB4DA586BD73BB5 /* PubNubServerRevokeTokenTests.swift in Sources */,
 				0CEDB7EA6576EED6E2DD27EE /* StubURLProtocol.swift in Sources */,
+				EC7E4A82F6A8CDC2CDAB91D5 /* MockSessionStream.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

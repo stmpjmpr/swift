@@ -26,6 +26,8 @@ public extension PubNubServer {
   /// rejections fail with the same `PubNubError` reasons as other requests, such as
   /// `PubNubError.Reason.forbidden`.
   ///
+  /// A failed request isn't retried automatically, whatever the configuration's `automaticRetry`.
+  ///
   /// - Parameters:
   ///   - ttl: The number of minutes the Token stays valid.
   ///   - authorizedUserId: The only User ID that may use the Token. Pass `nil` to let any client use it.
@@ -52,7 +54,8 @@ public extension PubNubServer {
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 
-    // No per-request retry operator: Grant Token doesn't use automatic retry
+    // No per-request retry operator, and the router is exempt from the session's automatic retry:
+    // Grant Token is never retried automatically
     (requestConfig.customSession ?? pubnub.networkSession).route(
       router,
       requestOperator: nil,

@@ -12,7 +12,7 @@ import Foundation
 import PubNubSDK
 
 /// Builds the Grant Token request: `POST /v3/pam/{subscribeKey}/grant` with a JSON body.
-struct GrantTokenRouter: HTTPRouter {
+struct GrantTokenRouter: AutomaticRetryExemptRouter {
   let ttl: Int
   let authorizedUserId: String?
   let resources: PubNubServer.TokenResources
