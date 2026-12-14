@@ -466,57 +466,11 @@ extension GrantTokenRouterTests {
   }
 }
 
-// MARK: - Response
-
-extension GrantTokenRouterTests {
-  func test_GrantToken_WithSuccessResponse_DecodesToken() throws {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      configuration: configuration
-    )
-    let response = try makeResponse(
-      for: router,
-      statusCode: 200,
-      body: #"{"status":200,"data":{"message":"Success","token":"p0F2AkF0Gl_token"},"service":"Access Manager"}"#
-    )
-
-    let decoded = GrantTokenResponseDecoder().decode(response: response)
-
-    XCTAssertEqual(try decoded.get().payload.data.token, "p0F2AkF0Gl_token")
-  }
-
-  func test_GrantToken_WithForbiddenResponse_DecodesForbiddenError() throws {
-    let router = GrantTokenRouter(
-      ttl: 60,
-      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
-      configuration: configuration
-    )
-    let response = try makeResponse(
-      for: router,
-      statusCode: 403,
-      body: #"{"status":403,"error":{"message":"Signature mismatch.","source":"authz"},"service":"Access Manager"}"#
-    )
-
-    let error = router.decodeError(request: response.request, response: response.response, for: response.payload)
-
-    XCTAssertEqual(error?.reason, .forbidden)
-  }
-}
-
 // MARK: - Helpers
 
 private extension GrantTokenRouterTests {
   func bodyString(of router: GrantTokenRouter) throws -> String {
     let body = try XCTUnwrap(router.body.get())
     return try XCTUnwrap(String(data: body, encoding: .utf8))
-  }
-
-  func makeResponse(for router: GrantTokenRouter, statusCode: Int, body: String) throws -> EndpointResponse<Data> {
-    let request = try router.asURLRequest.get()
-    let response = try XCTUnwrap(
-      HTTPURLResponse(url: try XCTUnwrap(request.url), statusCode: statusCode, httpVersion: nil, headerFields: nil)
-    )
-    return EndpointResponse(router: router, request: request, response: response, payload: Data(body.utf8))
   }
 }

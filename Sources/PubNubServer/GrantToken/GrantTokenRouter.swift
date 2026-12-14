@@ -12,7 +12,7 @@ import Foundation
 import PubNubSDK
 
 /// Builds the Grant Token request: `POST /v3/pam/{subscribeKey}/grant` with a JSON body.
-struct GrantTokenRouter: HTTPRouter {
+struct GrantTokenRouter: AccessManagerRouter {
   let ttl: Int
   let authorizedUserId: String?
   let resources: PubNubServer.TokenResources
@@ -36,15 +36,11 @@ struct GrantTokenRouter: HTTPRouter {
     self.configuration = configuration
   }
 
-  // Access Manager has no `PubNubService` case, and adding one would change the Core SDK's public API
-  var service: PubNubService { .unknown }
   var category: String { "Grant Token" }
   var method: HTTPMethod { .post }
-  // `.none` keeps the client's own Auth Key or Token out of the request
-  var pamVersion: PAMVersionRequirement { .none }
 
   var path: Result<String, Error> {
-    .success("/v3/pam/\(configuration.subscribeKey)/grant")
+    .success(grantPath)
   }
 
   var queryItems: Result<[URLQueryItem], Error> {
@@ -77,17 +73,13 @@ struct GrantTokenRouter: HTTPRouter {
       return PubNubError(.missingRequiredParameter, router: self, additional: [Self.emptyGrantMessage])
     }
 
-    let disallowed = resources.disallowedPermissionMessages(kind: "resource")
-      + patterns.disallowedPermissionMessages(kind: "pattern")
+    let disallowed = resources.disallowedPermissionMessages(as: .resource)
+      + patterns.disallowedPermissionMessages(as: .pattern)
     if !disallowed.isEmpty {
       return PubNubError(.invalidArguments, router: self, additional: disallowed)
     }
 
     return nil
-  }
-
-  var validationErrorDetail: String? {
-    validationError?.pubNubError?.details.first
   }
 }
 
@@ -98,7 +90,7 @@ private extension GrantTokenRouter {
 }
 
 /// A resource type a Token can grant permissions on, with the permissions Access Manager accepts for it
-enum TokenResourceType: CaseIterable {
+private enum TokenResourceType: CaseIterable {
   case channel
   case channelGroup
   case userId
@@ -154,7 +146,13 @@ enum TokenResourceType: CaseIterable {
   }
 }
 
-extension PubNubServer.TokenResources {
+/// Whether a grant entry names a resource or a pattern, as validation messages call it
+private enum TokenEntryKind: String {
+  case resource
+  case pattern
+}
+
+private extension PubNubServer.TokenResources {
   /// Whether no resource type has any entry
   var isEmpty: Bool {
     TokenResourceType.allCases.allSatisfy { permissions(for: $0).isEmpty }
@@ -178,7 +176,7 @@ extension PubNubServer.TokenResources {
   }
 
   /// One message per entry holding a permission its resource type doesn't accept, by type and then by name
-  func disallowedPermissionMessages(kind: String) -> [String] {
+  func disallowedPermissionMessages(as kind: TokenEntryKind) -> [String] {
     TokenResourceType.allCases.flatMap { type in
       permissions(for: type)
         .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
@@ -187,7 +185,7 @@ extension PubNubServer.TokenResources {
           guard !disallowed.isEmpty else {
             return nil
           }
-          return "\(type.singularName) \(kind) '\(name)' has permissions not allowed on \(type.pluralName): "
+          return "\(type.singularName) \(kind.rawValue) '\(name)' has permissions not allowed on \(type.pluralName): "
             + "\(disallowed.permissionNames). Allowed: \(type.allowedPermissions.permissionNames)"
         }
     }
@@ -195,15 +193,14 @@ extension PubNubServer.TokenResources {
 }
 
 private extension PAMPermission {
-  static let namedPermissions: [(name: String, permission: PAMPermission)] = [
-    ("read", .read), ("write", .write), ("manage", .manage), ("delete", .delete),
-    ("create", .create), ("get", .get), ("update", .update), ("join", .join)
-  ]
+  /// Every single permission Access Manager defines, in bit order
+  static let knownPermissions: [PAMPermission] = [.read, .write, .manage, .delete, .create, .get, .update, .join]
 
   /// The names of the permissions in this set, in bit order, and any bits outside the known permissions
   var permissionNames: String {
-    var names = Self.namedPermissions.filter { contains($0.permission) }.map(\.name)
-    let unknown = subtracting(PAMPermission(Self.namedPermissions.map(\.permission)))
+    // The description of a single permission is its name
+    var names = Self.knownPermissions.filter { contains($0) }.map(\.description)
+    let unknown = subtracting(PAMPermission(Self.knownPermissions))
     if !unknown.isEmpty {
       names.append("unknown (raw value \(unknown.rawValue))")
     }

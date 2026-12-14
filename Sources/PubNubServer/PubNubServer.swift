@@ -18,6 +18,10 @@ import PubNubSDK
 /// subscribe, heartbeat and leave requests, carries a `timestamp` and a Signature computed with the Secret Key.
 /// Requests to the `/time` endpoint aren't signed.
 ///
+/// The Signature covers the body of a POST, PATCH or PUT request as UTF-8 text, except for publish requests,
+/// which are signed without their body. A request whose signed body isn't valid UTF-8 fails with
+/// `PubNubError.Reason.requestMutatorFailure` before it is sent.
+///
 /// - Important: A request that you send with a custom session, by passing a `PubNub.RequestConfiguration`
 ///   whose `customSession` is set, bypasses Signing and isn't signed.
 /// - Warning: The Secret Key grants full access to the keyset. Keep it on your servers or in trusted internal

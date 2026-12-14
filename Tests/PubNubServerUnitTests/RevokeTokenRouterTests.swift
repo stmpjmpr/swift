@@ -87,49 +87,11 @@ extension RevokeTokenRouterTests {
   }
 }
 
-// MARK: - Response
-
-extension RevokeTokenRouterTests {
-  func test_RevokeToken_WithSuccessResponse_DecodesAcknowledgement() throws {
-    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", configuration: configuration)
-    let response = try makeResponse(
-      for: router,
-      statusCode: 200,
-      body: #"{"status":200,"data":{"message":"Success"},"service":"Access Manager"}"#
-    )
-
-    let decoded = GenericServiceResponseDecoder().decode(response: response)
-
-    XCTAssertNoThrow(try decoded.get())
-  }
-
-  func test_RevokeToken_WithForbiddenResponse_DecodesForbiddenError() throws {
-    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", configuration: configuration)
-    let response = try makeResponse(
-      for: router,
-      statusCode: 403,
-      body: #"{"status":403,"error":{"message":"Signature mismatch.","source":"authz"},"service":"Access Manager"}"#
-    )
-
-    let error = router.decodeError(request: response.request, response: response.response, for: response.payload)
-
-    XCTAssertEqual(error?.reason, .forbidden)
-  }
-}
-
 // MARK: - Helpers
 
 private extension RevokeTokenRouterTests {
   func percentEncodedPath(of request: URLRequest) throws -> String {
     let url = try XCTUnwrap(request.url)
     return try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)).percentEncodedPath
-  }
-
-  func makeResponse(for router: RevokeTokenRouter, statusCode: Int, body: String) throws -> EndpointResponse<Data> {
-    let request = try router.asURLRequest.get()
-    let response = try XCTUnwrap(
-      HTTPURLResponse(url: try XCTUnwrap(request.url), statusCode: statusCode, httpVersion: nil, headerFields: nil)
-    )
-    return EndpointResponse(router: router, request: request, response: response, payload: Data(body.utf8))
   }
 }
