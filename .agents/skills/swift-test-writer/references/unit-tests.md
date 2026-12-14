@@ -158,6 +158,8 @@ func test_Time_WithSuccessfulResponse_ReturnsTimetoken() throws {
 
 Keep JSON response fixtures in `Tests/PubNubUnitTests/Support/Responses/{Feature}/`, one fixture per scenario. Refer to each fixture by name. Expected values in assertions must not be derived from the fixture.
 
+Server SDK endpoint tests have no `TestPubNubFactory`, and `PubNubServer` takes no session. Create the session with `makeStubSession` from `Tests/PubNubServerUnitTests/Support/`, which answers with an inline status code and single-line body (or a `URLError`), and pass it to the public API as the `customSession` of a `PubNub.RequestConfiguration`.
+
 ## Repository integration
 
 - Use `@testable import PubNubSDK` only when the test needs internal access.

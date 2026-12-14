@@ -30,7 +30,24 @@ final class PubNubServerGrantTokenTests: XCTestCase {
     wait(for: [grantExpect], timeout: 1.0)
   }
 
-  func test_GrantToken_WithJoinOnChannelGroup_CompletesWithInvalidArgumentsOnResponseQueue() {
+  func test_GrantToken_WithJoinOnChannelGroup_CompletesWithInvalidArguments() {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let server = makeServer()
+
+    server.grantToken(ttl: 60, resources: PubNubServer.TokenResources(groups: ["cg-1": .join])) { result in
+      switch result {
+      case .success:
+        XCTFail("Grant Token unexpectedly succeeded")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .invalidArguments)
+      }
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 1.0)
+  }
+
+  func test_GrantToken_WithInvalidGrantAndResponseQueue_CompletesOnResponseQueue() {
     let grantExpect = XCTestExpectation(description: "Grant Token response")
     let server = makeServer()
     let responseQueue = DispatchQueue(label: "grant-token-response")
@@ -41,13 +58,61 @@ final class PubNubServerGrantTokenTests: XCTestCase {
       ttl: 60,
       resources: PubNubServer.TokenResources(groups: ["cg-1": .join]),
       custom: PubNub.RequestConfiguration(responseQueue: responseQueue)
+    ) { _ in
+      XCTAssertEqual(DispatchQueue.getSpecific(key: queueKey), "grant-token-response")
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 1.0)
+  }
+}
+
+// MARK: - Response
+
+extension PubNubServerGrantTokenTests {
+  func test_GrantToken_WithSuccessResponse_CompletesWithToken() {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let server = makeServer()
+    let session = makeStubSession(
+      statusCode: 200,
+      body: #"{"status":200,"data":{"message":"Success","token":"p0F2AkF0Gl_token"},"service":"Access Manager"}"#
+    )
+
+    server.grantToken(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["ch-1": .read]),
+      custom: PubNub.RequestConfiguration(customSession: session)
+    ) { result in
+      switch result {
+      case let .success(token):
+        XCTAssertEqual(token, "p0F2AkF0Gl_token")
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 1.0)
+  }
+
+  func test_GrantToken_WithForbiddenResponse_CompletesWithForbidden() {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let server = makeServer()
+    let session = makeStubSession(
+      statusCode: 403,
+      body: #"{"status":403,"error":{"message":"Signature mismatch.","source":"authz"},"service":"Access Manager"}"#
+    )
+
+    server.grantToken(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["ch-1": .read]),
+      custom: PubNub.RequestConfiguration(customSession: session)
     ) { result in
       switch result {
       case .success:
         XCTFail("Grant Token unexpectedly succeeded")
       case let .failure(error):
-        XCTAssertEqual(error.pubNubError?.reason, .invalidArguments)
-        XCTAssertEqual(DispatchQueue.getSpecific(key: queueKey), "grant-token-response")
+        XCTAssertEqual(error.pubNubError?.reason, .forbidden)
       }
       grantExpect.fulfill()
     }
