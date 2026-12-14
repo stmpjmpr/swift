@@ -1,0 +1,45 @@
+//
+//  PubNubServer.swift
+//
+//  Copyright (c) PubNub Inc.
+//  All rights reserved.
+//
+//  This source code is licensed under the license found in the
+//  LICENSE file in the root directory of this source tree.
+//
+
+import Foundation
+import PubNubSDK
+
+/// A PubNub client that holds a Secret Key and signs its requests.
+///
+/// Create a `PubNubServer` when you need to work with a keyset that requires Signatures. Use ``pubnub``
+/// for every operation; it works exactly like a `PubNub` client, except that every request its built-in
+/// REST session sends carries a `timestamp` and a Signature computed with the Secret Key. Requests to
+/// the `/time` endpoint aren't signed.
+///
+/// - Important: A request that you send with a custom session, by passing a `PubNub.RequestConfiguration`
+///   whose `customSession` is set, bypasses Signing and isn't signed.
+/// - Warning: The Secret Key grants full access to the keyset. Keep it on your servers or in trusted internal
+///   tools, and never ship it in an app you distribute to end users.
+public struct PubNubServer {
+  /// The client that sends signed requests; use it for every PubNub operation.
+  public let pubnub: PubNub
+
+  /// Creates a server client that signs its requests with a Secret Key.
+  ///
+  /// The client doesn't log the Secret Key at any log level.
+  ///
+  /// - Parameters:
+  ///   - configuration: The configuration of the client. Its Publish Key is part of every Signature.
+  ///   - secretKey: The Secret Key of the keyset.
+  ///   - logger: The logger that receives the client's log messages.
+  public init(
+    configuration: PubNubConfiguration,
+    secretKey: String,
+    logger: PubNubLogger = PubNubLogger.defaultLogger()
+  ) {
+    let signer = RequestSigner(publishKey: configuration.publishKey ?? "", secretKey: secretKey)
+    pubnub = PubNub(configuration: configuration, logger: logger, appendingRequestOperator: signer)
+  }
+}
