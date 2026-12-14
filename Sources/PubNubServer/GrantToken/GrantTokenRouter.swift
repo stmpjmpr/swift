@@ -1,0 +1,240 @@
+//
+//  GrantTokenRouter.swift
+//
+//  Copyright (c) PubNub Inc.
+//  All rights reserved.
+//
+//  This source code is licensed under the license found in the
+//  LICENSE file in the root directory of this source tree.
+//
+
+import Foundation
+import PubNubSDK
+
+/// Builds the Grant Token request: `POST /v3/pam/{subscribeKey}/grant` with a JSON body.
+struct GrantTokenRouter: HTTPRouter {
+  let ttl: Int
+  let authorizedUserId: String?
+  let resources: PubNubServer.TokenResources
+  let patterns: PubNubServer.TokenResources
+  let meta: [String: JSONCodableScalar]
+  let configuration: RouterConfiguration
+
+  init(
+    ttl: Int,
+    authorizedUserId: String? = nil,
+    resources: PubNubServer.TokenResources = PubNubServer.TokenResources(),
+    patterns: PubNubServer.TokenResources = PubNubServer.TokenResources(),
+    meta: [String: JSONCodableScalar] = [:],
+    configuration: RouterConfiguration
+  ) {
+    self.ttl = ttl
+    self.authorizedUserId = authorizedUserId
+    self.resources = resources
+    self.patterns = patterns
+    self.meta = meta
+    self.configuration = configuration
+  }
+
+  // Access Manager has no `PubNubService` case, and adding one would change the Core SDK's public API
+  var service: PubNubService { .unknown }
+  var category: String { "Grant Token" }
+  var method: HTTPMethod { .post }
+  // `.none` keeps the client's own Auth Key or Token out of the request
+  var pamVersion: PAMVersionRequirement { .none }
+
+  var path: Result<String, Error> {
+    .success("/v3/pam/\(configuration.subscribeKey)/grant")
+  }
+
+  var queryItems: Result<[URLQueryItem], Error> {
+    .success(defaultQueryItems)
+  }
+
+  var body: Result<Data?, Error> {
+    let requestBody = GrantTokenRequestBody(
+      ttl: ttl,
+      permissions: .init(
+        resources: .init(resources),
+        patterns: .init(patterns),
+        meta: meta.mapValues { $0.codableValue },
+        uuid: authorizedUserId
+      )
+    )
+
+    do {
+      return .success(try Self.encoder.encode(requestBody))
+    } catch {
+      return .failure(PubNubError(.jsonDataEncodingFailure, router: self, underlying: error))
+    }
+  }
+
+  var validationError: Error? {
+    if let reason = keyValidationErrorReason {
+      return PubNubError(reason, router: self)
+    }
+    if resources.isEmpty, patterns.isEmpty {
+      return PubNubError(.missingRequiredParameter, router: self, additional: [Self.emptyGrantMessage])
+    }
+
+    let disallowed = resources.disallowedPermissionMessages(kind: "resource")
+      + patterns.disallowedPermissionMessages(kind: "pattern")
+    if !disallowed.isEmpty {
+      return PubNubError(.invalidArguments, router: self, additional: disallowed)
+    }
+
+    return nil
+  }
+
+  var validationErrorDetail: String? {
+    validationError?.pubNubError?.details.first
+  }
+}
+
+// MARK: - Validation
+
+private extension GrantTokenRouter {
+  static let emptyGrantMessage = "Grant Token requires at least one resource or pattern"
+}
+
+/// A resource type a Token can grant permissions on, with the permissions Access Manager accepts for it
+enum TokenResourceType: CaseIterable {
+  case channel
+  case channelGroup
+  case userId
+
+  var allowedPermissions: PAMPermission {
+    switch self {
+    case .channel:
+      return [.read, .write, .manage, .delete, .create, .get, .update, .join]
+    case .channelGroup:
+      return [.read, .manage]
+    case .userId:
+      return [.get, .update, .delete]
+    }
+  }
+
+  var singularName: String {
+    switch self {
+    case .channel:
+      return "Channel"
+    case .channelGroup:
+      return "Channel group"
+    case .userId:
+      return "User ID"
+    }
+  }
+
+  var pluralName: String {
+    switch self {
+    case .channel:
+      return "channels"
+    case .channelGroup:
+      return "channel groups"
+    case .userId:
+      return "User IDs"
+    }
+  }
+}
+
+extension PubNubServer.TokenResources {
+  /// Whether no resource type has any entry
+  var isEmpty: Bool {
+    TokenResourceType.allCases.allSatisfy { permissions(for: $0).isEmpty }
+  }
+
+  func permissions(for type: TokenResourceType) -> [String: PAMPermission] {
+    switch type {
+    case .channel:
+      return channels
+    case .channelGroup:
+      return groups
+    case .userId:
+      return uuids
+    }
+  }
+
+  /// One message per entry holding a permission its resource type doesn't accept, by type and then by name
+  func disallowedPermissionMessages(kind: String) -> [String] {
+    TokenResourceType.allCases.flatMap { type in
+      permissions(for: type)
+        .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+        .compactMap { name, permission -> String? in
+          let disallowed = permission.subtracting(type.allowedPermissions)
+          guard !disallowed.isEmpty else {
+            return nil
+          }
+          return "\(type.singularName) \(kind) '\(name)' has permissions not allowed on \(type.pluralName): "
+            + "\(disallowed.permissionNames). Allowed: \(type.allowedPermissions.permissionNames)"
+        }
+    }
+  }
+}
+
+private extension PAMPermission {
+  static let namedPermissions: [(name: String, permission: PAMPermission)] = [
+    ("read", .read), ("write", .write), ("manage", .manage), ("delete", .delete),
+    ("create", .create), ("get", .get), ("update", .update), ("join", .join)
+  ]
+
+  /// The names of the permissions in this set, in bit order, and any bits outside the known permissions
+  var permissionNames: String {
+    var names = Self.namedPermissions.filter { contains($0.permission) }.map(\.name)
+    let unknown = subtracting(PAMPermission(Self.namedPermissions.map(\.permission)))
+    if !unknown.isEmpty {
+      names.append("unknown (raw value \(unknown.rawValue))")
+    }
+    return names.joined(separator: ", ")
+  }
+}
+
+// MARK: - Body
+
+private extension GrantTokenRouter {
+  // Sorted keys make the body, and so its Signature, deterministic
+  static let encoder: JSONEncoder = {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+    return encoder
+  }()
+}
+
+private struct GrantTokenRequestBody: Encodable {
+  struct Permissions: Encodable {
+    let resources: Resources
+    let patterns: Resources
+    let meta: [String: AnyJSON]
+    // Encoded only when set
+    let uuid: String?
+  }
+
+  struct Resources: Encodable {
+    let channels: [String: UInt32]
+    let groups: [String: UInt32]
+    let uuids: [String: UInt32]
+
+    init(_ resources: PubNubServer.TokenResources) {
+      channels = resources.channels.mapValues(\.rawValue)
+      groups = resources.groups.mapValues(\.rawValue)
+      uuids = resources.uuids.mapValues(\.rawValue)
+    }
+  }
+
+  let ttl: Int
+  let permissions: Permissions
+}
+
+// MARK: - Response
+
+/// Decodes the Token from a Grant Token response; errors use the Core SDK's default decoding.
+struct GrantTokenResponseDecoder: ResponseDecoder {
+  typealias Payload = GrantTokenResponsePayload
+}
+
+struct GrantTokenResponsePayload: Codable, Hashable {
+  struct Content: Codable, Hashable {
+    let token: String
+  }
+
+  let data: Content
+}

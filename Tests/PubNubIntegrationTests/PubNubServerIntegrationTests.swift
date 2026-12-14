@@ -70,6 +70,48 @@ final class PubNubServerIntegrationTests: XCTestCase {
     XCTAssertFalse(logWriter.messages.isEmpty)
     XCTAssertFalse(logWriter.messages.contains { $0.contains(credentials.secretKey) })
   }
+
+  func test_GrantToken_WithChannelsGroupsAndUserIds_ParsesBackWithSamePermissions() throws {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let authorizedUserId = randomString()
+    let channel = randomString()
+    let channelGroup = randomString()
+    let userId = randomString()
+    let channelPattern = "^\(randomString())-.*"
+
+    server.grantToken(
+      ttl: 15,
+      authorizedUserId: authorizedUserId,
+      resources: PubNubServer.TokenResources(
+        channels: [channel: [.read, .write, .join]],
+        groups: [channelGroup: [.read, .manage]],
+        uuids: [userId: [.get, .update, .delete]]
+      ),
+      patterns: PubNubServer.TokenResources(channels: [channelPattern: .read]),
+      meta: ["role": "moderator", "level": 3]
+    ) { result in
+      switch result {
+      case let .success(token):
+        let parsed = server.pubnub.parse(token: token)
+        XCTAssertEqual(parsed?.ttl, 15)
+        XCTAssertEqual(parsed?.authorizedUUID, authorizedUserId)
+        XCTAssertEqual(parsed?.meta, ["role": "moderator", "level": 3])
+        XCTAssertEqual(parsed?.resources.channels, [channel: [.read, .write, .join]])
+        XCTAssertEqual(parsed?.resources.groups, [channelGroup: [.read, .manage]])
+        XCTAssertEqual(parsed?.resources.uuids, [userId: [.get, .update, .delete]])
+        XCTAssertEqual(parsed?.patterns.channels, [channelPattern: .read])
+        XCTAssertEqual(parsed?.patterns.groups, [:])
+        XCTAssertEqual(parsed?.patterns.uuids, [:])
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 10.0)
+  }
 }
 
 // MARK: - Helpers
