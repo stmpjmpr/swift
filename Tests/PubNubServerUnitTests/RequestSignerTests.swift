@@ -28,7 +28,8 @@ final class RequestSignerTests: XCTestCase {
 
   func test_Signed_AuditChannelGroupRequest_MatchesJavaScriptVector() throws {
     let request = try makeRequest(
-      "https://ps.pndsn.com/v2/auth/audit/sub-key/mySubscribeKey?channel-group=cg1&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
+      "https://ps.pndsn.com/v2/auth/audit/sub-key/mySubscribeKey?" +
+      "channel-group=cg1&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
     )
 
     let signed = try javaScriptSigner.signed(request, timestamp: 1_317_427_200)
@@ -48,7 +49,8 @@ final class RequestSignerTests: XCTestCase {
 
   func test_Signed_GrantChannelsRequest_MatchesJavaScriptVector() throws {
     let request = try makeRequest(
-      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?channel=ch1,ch2&auth=key1,key2&r=0&w=0&m=0&d=0&g=0&j=0&u=0&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
+      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?" +
+      "channel=ch1,ch2&auth=key1,key2&r=0&w=0&m=0&d=0&g=0&j=0&u=0&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
     )
 
     let signed = try javaScriptSigner.signed(request, timestamp: 1_317_427_200)
@@ -58,7 +60,8 @@ final class RequestSignerTests: XCTestCase {
 
   func test_Signed_GrantChannelGroupsRequest_MatchesJavaScriptVector() throws {
     let request = try makeRequest(
-      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?channel-group=cg1,cg2&auth=key1,key2&r=1&w=1&m=0&d=0&g=0&j=0&u=0&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
+      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?" +
+      "channel-group=cg1,cg2&auth=key1,key2&r=1&w=1&m=0&d=0&g=0&j=0&u=0&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
     )
 
     let signed = try javaScriptSigner.signed(request, timestamp: 1_317_427_200)
@@ -68,7 +71,9 @@ final class RequestSignerTests: XCTestCase {
 
   func test_Signed_GrantChannelGroupsWithTTLRequest_MatchesJavaScriptVector() throws {
     let request = try makeRequest(
-      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?channel-group=cg1,cg2&auth=key1,key2&r=1&w=1&m=0&d=0&ttl=1337&g=0&j=0&u=0&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
+      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?" +
+      "channel-group=cg1,cg2&auth=key1,key2&r=1&w=1&m=0&d=0&ttl=1337&g=0&j=0&u=0&uuid=myUUID&" +
+      "pnsdk=PubNub-JS-Nodejs/suchJavascript"
     )
 
     let signed = try javaScriptSigner.signed(request, timestamp: 1_317_427_200)
@@ -78,7 +83,8 @@ final class RequestSignerTests: XCTestCase {
 
   func test_Signed_GrantUserIdsRequest_MatchesJavaScriptVector() throws {
     let request = try makeRequest(
-      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?target-uuid=uuid-1,uuid-2&auth=key1,key2&r=0&w=0&m=0&d=1&g=1&j=0&u=1&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
+      "https://ps.pndsn.com/v2/auth/grant/sub-key/mySubscribeKey?" +
+      "target-uuid=uuid-1,uuid-2&auth=key1,key2&r=0&w=0&m=0&d=1&g=1&j=0&u=1&uuid=myUUID&pnsdk=PubNub-JS-Nodejs/suchJavascript"
     )
 
     let signed = try javaScriptSigner.signed(request, timestamp: 1_317_427_200)
@@ -96,7 +102,8 @@ final class RequestSignerTests: XCTestCase {
 
   func test_Signed_GetPublish_MatchesJavaScriptHMACVector() throws {
     let request = try makeRequest(
-      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/channel/0/%22hello%22?auth=token&pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"
+      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/channel/0/%22hello%22?" +
+      "auth=token&pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"
     )
 
     let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
@@ -107,7 +114,8 @@ final class RequestSignerTests: XCTestCase {
   func test_Signed_GetPublishWithUnicodeSecretKey_MatchesJavaScriptHMACVector() throws {
     let signer = RequestSigner(publishKey: "pub-c-key", secretKey: "sëcret-🔐")
     let request = try makeRequest(
-      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/channel/0/%22hello%22?auth=token&pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"
+      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/channel/0/%22hello%22?" +
+      "auth=token&pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"
     )
 
     let signed = try signer.signed(request, timestamp: 1_700_000_000)
@@ -162,6 +170,42 @@ final class RequestSignerTests: XCTestCase {
     let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
 
     XCTAssertEqual(queryValue("signature", in: signed), "v2.sZ6ScCuYHFJp_iVaZnjufEogLVdGBytISb9hKUnfADs")
+  }
+
+  func test_Signed_PostWithByteOrderMarkBody_SignsBodyBytesUnchanged() throws {
+    var request = try makeRequest(
+      "https://ps.pndsn.com/v3/pam/sub-c-key/grant?pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user",
+      method: "POST"
+    )
+    request.httpBody = Data([0xEF, 0xBB, 0xBF]) + Data(#"{"ttl":15}"#.utf8)
+
+    let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
+
+    XCTAssertEqual(queryValue("signature", in: signed), "v2.rIjd3RTXSg35VqMkIFJatfV-U63cMBO0af48d0dKNws")
+  }
+
+  func test_Signed_PostWithNonUTF8Body_ThrowsRequestMutatorFailure() throws {
+    var request = try makeRequest(
+      "https://ps.pndsn.com/v3/pam/sub-c-key/grant?pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user",
+      method: "POST"
+    )
+    request.httpBody = Data([0x7B, 0xFF, 0x7D])
+
+    XCTAssertThrowsError(try testSigner.signed(request, timestamp: 1_700_000_000)) { error in
+      XCTAssertEqual(error.pubNubError?.reason, .requestMutatorFailure)
+    }
+  }
+
+  func test_Signed_PostPublishWithNonUTF8Body_IsSignedAsGetWithoutBody() throws {
+    var request = try makeRequest(
+      "https://ps.pndsn.com/publish/pub-c-key/sub-c-key/0/channel/0?pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user",
+      method: "POST"
+    )
+    request.httpBody = Data([0x1F, 0x8B, 0x08, 0x00, 0xFF])
+
+    let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
+
+    XCTAssertEqual(queryValue("signature", in: signed), "v2.SAlIoXeOgV7dA55gTdtrnA2pEl9fhwxmR7HsZNIrVpo")
   }
 
   func test_Signed_PostPublish_IsSignedAsGetWithoutBody() throws {
@@ -222,7 +266,8 @@ final class RequestSignerTests: XCTestCase {
 
   func test_Signed_QueryValueWithNonASCIICharacters_EncodesThemAsUppercaseUTF8() throws {
     let request = try makeRequest(
-      "https://ps.pndsn.com/v2/presence/sub-key/sub-c-key/channel/ch?channel=ch-%c3%bcn%c3%afcode&pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"
+      "https://ps.pndsn.com/v2/presence/sub-key/sub-c-key/channel/ch?" +
+      "channel=ch-%c3%bcn%c3%afcode&pnsdk=PubNub-JS-Nodejs/13.1.3&uuid=user"
     )
 
     let signed = try testSigner.signed(request, timestamp: 1_700_000_000)
