@@ -1,5 +1,5 @@
 //
-//  MockNetworkResponseLogWriter.swift
+//  ExpectorNetworkResponseLogWriter.swift
 //
 //  Copyright (c) PubNub Inc.
 //  All rights reserved.
@@ -11,10 +11,11 @@
 import Foundation
 import PubNubSDK
 
-/// A `LogWriter` that reports the URL and HTTP status of every network response the logger writes
+/// A `LogWriter` that hands the URL and HTTP status of every network response the logger writes to a callback,
+/// which asserts on it and fulfills the test's expectation; it records nothing itself
 ///
 /// Needs a logger whose levels include `.trace`, the level at which the Core SDK logs network responses.
-final class MockNetworkResponseLogWriter: LogWriter {
+final class ExpectorNetworkResponseLogWriter: LogWriter {
   /// The URL and HTTP status of a logged network response
   struct Response: Decodable {
     let url: String

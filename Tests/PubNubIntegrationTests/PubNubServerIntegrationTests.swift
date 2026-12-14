@@ -132,7 +132,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
   func test_Subscribe_FromServerClientOnSignatureEnforcingKeyset_HeartbeatSucceeds() throws {
     let heartbeatExpect = XCTestExpectation(description: "Heartbeat response")
     let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let logWriter = MockNetworkResponseLogWriter { response in
+    let logWriter = ExpectorNetworkResponseLogWriter { response in
       guard response.url.contains("/heartbeat") else {
         return
       }
@@ -156,7 +156,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
   func test_Unsubscribe_FromServerClientOnSignatureEnforcingKeyset_LeaveSucceeds() throws {
     let leaveExpect = XCTestExpectation(description: "Leave response")
     let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
-    let logWriter = MockNetworkResponseLogWriter { response in
+    let logWriter = ExpectorNetworkResponseLogWriter { response in
       guard response.url.contains("/leave") else {
         return
       }
