@@ -10,22 +10,31 @@
 
 import Foundation
 import PubNubSDK
+import PubNubServerSDK
 
 // MARK: - Grant
 
-struct DataSyncGrant {
-  let patterns: [String: [String: PAMPermission]]
-  let meta: [String: Any]
-  let ttl: Int
+/// The permissions a Token authorizing a group of DataSync integration suites grants, all by pattern
+struct DataSyncGrant: Hashable {
+  let patterns: PubNubServer.TokenResources
+  /// Patterns on the DataSync built-in `users` resource type, which `PubNubServer.grantToken` doesn't accept
+  let userPatterns: [String: PAMPermission]
+  /// The projection each `pn-projections` pattern key reads through; `grantToken` meta can't carry it
+  let projectionPatterns: [String: String]
 
   init(
-    patterns: [String: [String: PAMPermission]],
-    meta: [String: Any] = [:],
-    ttl: Int = 60
+    patterns: PubNubServer.TokenResources,
+    userPatterns: [String: PAMPermission] = [:],
+    projectionPatterns: [String: String] = [:]
   ) {
     self.patterns = patterns
-    self.meta = meta
-    self.ttl = ttl
+    self.userPatterns = userPatterns
+    self.projectionPatterns = projectionPatterns
+  }
+
+  /// Whether `PubNubServer.grantToken` can issue this grant
+  var isGrantTokenInput: Bool {
+    userPatterns.isEmpty && projectionPatterns.isEmpty
   }
 }
 
@@ -38,42 +47,36 @@ extension DataSyncGrant {
 
   /// Authorizes the DataSync User, Channel, and Membership integration test suites.
   static let userChannelMembership = DataSyncGrant(
-    patterns: [
-      "channels": [testPattern: crud],
-      "users": [testPattern: crud],
-      "datasync:memberships": [testPattern: crud]
-    ]
+    patterns: PubNubServer.TokenResources(
+      channels: [testPattern: crud],
+      dataSyncMemberships: [testPattern: crud]
+    ),
+    userPatterns: [testPattern: crud]
   )
 
   /// Authorizes the DataSync healthcare Entity and Relationship integration test suites.
   static let healthcareAdmin = DataSyncGrant(
-    patterns: [
-      "datasync:entities": [testPattern: .dataSyncAll],
-      "datasync:relationships": [testPattern: .dataSyncAll]
-    ],
-    meta: [
-      "pn-projections": [
-        "pat": [
-          "datasync:entities:^\(Constants.prefix).*": "admin",
-          "datasync:relationships:^\(Constants.prefix).*": "admin"
-        ]
-      ]
+    patterns: PubNubServer.TokenResources(
+      dataSyncEntities: [testPattern: crud],
+      dataSyncRelationships: [testPattern: crud]
+    ),
+    projectionPatterns: [
+      "datasync:entities:\(testPattern)": "admin",
+      "datasync:relationships:\(testPattern)": "admin"
     ]
   )
 
   /// Authorizes the DataSync healthcare suites under the `__default__` projection.
   static let healthcareDefault = DataSyncGrant(
-    patterns: [
-      "datasync:entities": [testPattern: .dataSyncAll],
-      "datasync:relationships": [testPattern: .dataSyncAll]
-    ]
+    patterns: PubNubServer.TokenResources(
+      dataSyncEntities: [testPattern: crud],
+      dataSyncRelationships: [testPattern: crud]
+    )
   )
 
   /// Authorizes subscribing to the DataSync healthcare Entity and Relationship objects.
   static let healthcareSubscribe = DataSyncGrant(
-    patterns: [
-      "channels": [projectionChannelPattern: .read]
-    ]
+    patterns: PubNubServer.TokenResources(channels: [projectionChannelPattern: .read])
   )
 
   /// Authorizes subscribing to the DataSync built-in User, Channel, and Membership objects.
@@ -81,40 +84,6 @@ extension DataSyncGrant {
   /// Built-in objects publish their events on a channel named after the object itself, unlike
   /// custom entities and relationships, which use their `__<projection>__<id>` channel.
   static let userChannelMembershipSubscribe = DataSyncGrant(
-    patterns: [
-      "channels": [testPattern: .read]
-    ]
+    patterns: PubNubServer.TokenResources(channels: [testPattern: .read])
   )
-}
-
-// MARK: - Request body
-
-extension DataSyncGrant {
-  func requestBody() throws -> String {
-    let permissions: [String: Any] = [
-      "resources": [String: Any](),
-      "patterns": patterns.mapValues { $0.mapValues { Int($0.rawValue) } },
-      "meta": meta
-    ]
-    let payload: [String: Any] = [
-      "ttl": ttl,
-      "permissions": permissions
-    ]
-
-    let data: Data
-
-    do {
-      data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
-    } catch {
-      throw DataSyncTokenGrantError.invalidRequestBody(error)
-    }
-
-    guard let body = String(data: data, encoding: .utf8) else {
-      throw DataSyncTokenGrantError.invalidRequestBody(
-        DataSyncTokenGrantError.bodyNotUTF8
-      )
-    }
-
-    return body
-  }
 }

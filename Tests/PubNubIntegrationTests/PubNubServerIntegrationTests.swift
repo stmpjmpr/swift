@@ -254,6 +254,42 @@ final class PubNubServerIntegrationTests: XCTestCase {
 
     wait(for: [revokeExpect], timeout: 10.0)
   }
+
+  func test_GrantToken_WithDataSyncResourcesAndPatterns_ParsesBackWithSameDataSyncPermissions() throws {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let entityId = randomString()
+    let relationshipId = randomString()
+    let membershipId = randomString()
+    let entityPattern = "^\(randomString())-.*"
+
+    server.grantToken(
+      ttl: 15,
+      resources: PubNubServer.TokenResources(
+        dataSyncEntities: [entityId: [.get, .update]],
+        dataSyncRelationships: [relationshipId: [.get, .create, .delete]],
+        dataSyncMemberships: [membershipId: [.get, .create, .update, .delete]]
+      ),
+      patterns: PubNubServer.TokenResources(dataSyncEntities: [entityPattern: .get])
+    ) { result in
+      switch result {
+      case let .success(token):
+        let parsed = server.pubnub.parse(token: token)
+        XCTAssertEqual(parsed?.resources.dataSyncEntities, [entityId: [.get, .update]])
+        XCTAssertEqual(parsed?.resources.dataSyncRelationships, [relationshipId: [.get, .create, .delete]])
+        XCTAssertEqual(parsed?.resources.dataSyncMemberships, [membershipId: [.get, .create, .update, .delete]])
+        XCTAssertEqual(parsed?.patterns.dataSyncEntities, [entityPattern: .get])
+        XCTAssertEqual(parsed?.patterns.dataSyncRelationships, [:])
+        XCTAssertEqual(parsed?.patterns.dataSyncMemberships, [:])
+      case let .failure(error):
+        XCTFail("Unexpected error: \(error)")
+      }
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 10.0)
+  }
 }
 
 // MARK: - Helpers

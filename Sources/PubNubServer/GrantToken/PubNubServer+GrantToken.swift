@@ -12,7 +12,8 @@ import Foundation
 import PubNubSDK
 
 public extension PubNubServer {
-  /// Issues a Token that grants permissions on channels, channel groups and User IDs.
+  /// Issues a Token that grants permissions on channels, channel groups, User IDs, and DataSync entities,
+  /// relationships and memberships.
   ///
   /// Hand the Token to the client that needs the access; the client sets it with `PubNub/set(token:)`.
   /// To check what a Token grants, pass it to `PubNub/parse(token:)`, whose `resources` and `patterns`
