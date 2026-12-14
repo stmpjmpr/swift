@@ -95,6 +95,7 @@ Apps that link only the Core SDK are unchanged: no Secret Key concept, no server
   - A way to construct a `PubNub` with a request operator that is appended **last** to the default operator chain of every built-in session (REST, subscribe, presence), after `instanceid`, so it sees the final request. It applies only to sessions the Core SDK builds itself.
   - A `PubNubError` initializer usable from the Server SDK, so Server SDK errors are ordinary `PubNubError` values.
   - Access to the default query items (`pnsdk`, `uuid`) so Server SDK requests identify themselves like Core SDK requests.
+  - A marker protocol for routers that `AutomaticRetry` never retries, so Grant Token and Revoke Token stay out of the built-in REST session's automatic retry (added in review).
 - **Server SDK (`PubNubServerSDK`)**: a new library product and module in the same package, depending on the Core SDK. It contains `PubNubServer`, the Signing operator and the pure Signature calculation, the Grant Token and Revoke Token request builders and their input types.
 
 ### Public API (Server SDK)
