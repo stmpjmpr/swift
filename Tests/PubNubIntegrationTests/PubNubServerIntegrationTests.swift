@@ -185,6 +185,15 @@ final class PubNubServerIntegrationTests: XCTestCase {
     let channelGroup = randomString()
     let userId = randomString()
     let channelPattern = "^\(randomString())-.*"
+    var grantedToken: String?
+
+    defer {
+      if let grantedToken {
+        waitForCompletion {
+          server.revokeToken(grantedToken, completion: $0)
+        }
+      }
+    }
 
     server.grantToken(
       ttl: 15,
@@ -199,6 +208,7 @@ final class PubNubServerIntegrationTests: XCTestCase {
     ) { result in
       switch result {
       case let .success(token):
+        grantedToken = token
         let parsed = server.pubnub.parse(token: token)
         XCTAssertEqual(parsed?.ttl, 15)
         XCTAssertEqual(parsed?.authorizedUUID, authorizedUserId)
@@ -216,6 +226,33 @@ final class PubNubServerIntegrationTests: XCTestCase {
     }
 
     wait(for: [grantExpect], timeout: 10.0)
+  }
+
+  func test_RevokeToken_WithGrantedToken_CompletesSuccessfully() throws {
+    let revokeExpect = XCTestExpectation(description: "Revoke Token response")
+    let credentials = DataSyncTestCredentials(bundle: Bundle(for: PubNubServerIntegrationTests.self))
+    let server = PubNubServer(configuration: makeConfiguration(from: credentials), secretKey: credentials.secretKey)
+    let channel = randomString()
+
+    server.grantToken(ttl: 15, resources: PubNubServer.TokenResources(channels: [channel: .read])) { grantResult in
+      switch grantResult {
+      case let .success(token):
+        server.revokeToken(token) { revokeResult in
+          switch revokeResult {
+          case .success:
+            break
+          case let .failure(error):
+            XCTFail("Unexpected error: \(error)")
+          }
+          revokeExpect.fulfill()
+        }
+      case let .failure(error):
+        XCTFail("Unexpected grant error: \(error)")
+        revokeExpect.fulfill()
+      }
+    }
+
+    wait(for: [revokeExpect], timeout: 10.0)
   }
 }
 
