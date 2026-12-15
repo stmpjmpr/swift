@@ -21,6 +21,11 @@ extension AccessManagerRouter {
   var service: PubNubService { .unknown }
   // `.none` keeps the client's own Auth Key or Token out of the request
   var pamVersion: PAMVersionRequirement { .none }
+  // The Signature includes the Publish Key, and the path the Subscribe Key
+  var keysRequired: PNKeyRequirement { .publishAndSubscribe }
+
+  /// The validation message when the client was created with an empty Secret Key
+  static var missingSecretKeyMessage: String { "Missing Secret Key" }
 
   /// The path of the Grant Token endpoint, which Revoke Token extends with the Token
   var grantPath: String {

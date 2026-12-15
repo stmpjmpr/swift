@@ -20,7 +20,7 @@ final class RevokeTokenRouterTests: XCTestCase {
   )
 
   func test_RevokeToken_WithToken_BuildsDeleteToTokenPathWithoutBody() throws {
-    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token-1.a", configuration: configuration)
+    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token-1.a", secretKeyExists: true, configuration: configuration)
 
     let request = try router.asURLRequest.get()
 
@@ -32,7 +32,7 @@ final class RevokeTokenRouterTests: XCTestCase {
   func test_RevokeToken_WithClientAuthToken_SendsDefaultQueryItemsWithoutAuth() throws {
     var configuration = configuration
     configuration.authToken = "client-token"
-    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", configuration: configuration)
+    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", secretKeyExists: true, configuration: configuration)
 
     let request = try router.asURLRequest.get()
 
@@ -42,7 +42,7 @@ final class RevokeTokenRouterTests: XCTestCase {
   }
 
   func test_RevokeToken_WithReservedCharactersInToken_EncodesTokenCanonically() throws {
-    let router = RevokeTokenRouter(token: "a+b/c=d!~*'() é%", configuration: configuration)
+    let router = RevokeTokenRouter(token: "a+b/c=d!~*'() é%", secretKeyExists: true, configuration: configuration)
 
     let request = try router.asURLRequest.get()
 
@@ -57,7 +57,7 @@ final class RevokeTokenRouterTests: XCTestCase {
 
 extension RevokeTokenRouterTests {
   func test_RevokeToken_WithEmptyToken_FailsWithMissingRequiredParameter() {
-    let router = RevokeTokenRouter(token: "", configuration: configuration)
+    let router = RevokeTokenRouter(token: "", secretKeyExists: true, configuration: configuration)
 
     let error = router.validationError?.pubNubError
 
@@ -66,7 +66,7 @@ extension RevokeTokenRouterTests {
   }
 
   func test_RevokeToken_WithEmptyToken_FailsToBuildRequest() {
-    let router = RevokeTokenRouter(token: "", configuration: configuration)
+    let router = RevokeTokenRouter(token: "", secretKeyExists: true, configuration: configuration)
 
     let result = router.asURLRequest
 
@@ -78,12 +78,89 @@ extension RevokeTokenRouterTests {
   func test_RevokeToken_WithMissingSubscribeKey_FailsWithMissingSubscribeKey() {
     let router = RevokeTokenRouter(
       token: "p0F2AkF0Gl_token",
+      secretKeyExists: true,
       configuration: PubNubConfiguration(publishKey: "pub-key", subscribeKey: "", userId: "server-user")
     )
 
     let error = router.validationError?.pubNubError
 
     XCTAssertEqual(error?.reason, .missingSubscribeKey)
+  }
+
+  func test_RevokeToken_WithMissingPublishKey_FailsWithMissingPublishKey() {
+    let router = RevokeTokenRouter(
+      token: "p0F2AkF0Gl_token",
+      secretKeyExists: true,
+      configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishKey)
+  }
+
+  func test_RevokeToken_WithMissingPublishAndSubscribeKeys_FailsWithMissingPublishAndSubscribeKey() {
+    let router = RevokeTokenRouter(
+      token: "p0F2AkF0Gl_token",
+      secretKeyExists: true,
+      configuration: PubNubConfiguration(publishKey: "", subscribeKey: "", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishAndSubscribeKey)
+  }
+
+  func test_RevokeToken_WithMissingPublishKeyAndEmptyToken_FailsWithMissingPublishKey() {
+    let router = RevokeTokenRouter(
+      token: "",
+      secretKeyExists: true,
+      configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishKey)
+  }
+
+  func test_RevokeToken_WithoutSecretKey_FailsWithMissingRequiredParameter() {
+    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", secretKeyExists: false, configuration: configuration)
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingRequiredParameter)
+    XCTAssertEqual(error?.details, ["Missing Secret Key"])
+  }
+
+  func test_RevokeToken_WithoutSecretKeyAndWithEmptyToken_FailsWithMissingSecretKey() {
+    let router = RevokeTokenRouter(token: "", secretKeyExists: false, configuration: configuration)
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingRequiredParameter)
+    XCTAssertEqual(error?.details, ["Missing Secret Key"])
+  }
+
+  func test_RevokeToken_WithoutSecretKeyAndWithMissingPublishKey_FailsWithMissingPublishKey() {
+    let router = RevokeTokenRouter(
+      token: "p0F2AkF0Gl_token",
+      secretKeyExists: false,
+      configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishKey)
+  }
+
+  func test_RevokeToken_WithoutSecretKey_FailsToBuildRequest() {
+    let router = RevokeTokenRouter(token: "p0F2AkF0Gl_token", secretKeyExists: false, configuration: configuration)
+
+    let result = router.asURLRequest
+
+    XCTAssertThrowsError(try result.get()) { error in
+      XCTAssertEqual(error.pubNubError?.reason, .missingRequiredParameter)
+    }
   }
 }
 

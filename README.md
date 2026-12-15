@@ -155,13 +155,17 @@ import Foundation
 import PubNubSDK
 import PubNubServerSDK
 
+guard let secretKey = ProcessInfo.processInfo.environment["PUBNUB_SECRET_KEY"], !secretKey.isEmpty else {
+  fatalError("Set PUBNUB_SECRET_KEY to the Secret Key of your keyset")
+}
+
 let server = PubNubServer(
   configuration: PubNubConfiguration(
     publishKey: "YOUR_PUBLISH_KEY",
     subscribeKey: "YOUR_SUBSCRIBE_KEY",
     userId: "my-backend"
   ),
-  secretKey: ProcessInfo.processInfo.environment["PUBNUB_SECRET_KEY"] ?? ""
+  secretKey: secretKey
 )
 
 // Grants "hello-world-user" read and write access to "hello_world" for 15 minutes
