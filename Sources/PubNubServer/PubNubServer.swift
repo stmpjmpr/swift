@@ -29,6 +29,8 @@ import PubNubSDK
 public struct PubNubServer {
   /// The client that sends signed requests; use it for every PubNub operation.
   public let pubnub: PubNub
+  /// Whether the client was created with a non-empty Secret Key; Access Manager requests fail early without one
+  let secretKeyExists: Bool
 
   /// Creates a server client that signs its requests with a Secret Key.
   ///
@@ -36,7 +38,10 @@ public struct PubNubServer {
   ///
   /// - Parameters:
   ///   - configuration: The configuration of the client. Its Publish Key is part of every Signature.
-  ///   - secretKey: The Secret Key of the keyset.
+  ///   - secretKey: The Secret Key of the keyset. If it's empty,
+  ///     ``grantToken(ttl:authorizedUserId:resources:patterns:meta:custom:completion:)`` and
+  ///     ``revokeToken(_:custom:completion:)`` fail before sending any request. Other requests are still
+  ///     sent, signed with the empty key, and a keyset that requires Signatures rejects them.
   ///   - logger: The logger that receives the client's log messages.
   public init(
     configuration: PubNubConfiguration,
@@ -45,5 +50,6 @@ public struct PubNubServer {
   ) {
     let signer = RequestSigner(publishKey: configuration.publishKey ?? "", secretKey: secretKey)
     pubnub = PubNub(configuration: configuration, logger: logger, appendingRequestOperator: signer)
+    secretKeyExists = !secretKey.isEmpty
   }
 }

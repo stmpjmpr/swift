@@ -18,6 +18,8 @@ struct GrantTokenRouter: AccessManagerRouter {
   let resources: PubNubServer.TokenResources
   let patterns: PubNubServer.TokenResources
   let meta: [String: JSONCodableScalar]
+  /// Whether the client was created with a non-empty Secret Key
+  let secretKeyExists: Bool
   let configuration: RouterConfiguration
 
   init(
@@ -26,6 +28,7 @@ struct GrantTokenRouter: AccessManagerRouter {
     resources: PubNubServer.TokenResources = PubNubServer.TokenResources(),
     patterns: PubNubServer.TokenResources = PubNubServer.TokenResources(),
     meta: [String: JSONCodableScalar] = [:],
+    secretKeyExists: Bool,
     configuration: RouterConfiguration
   ) {
     self.ttl = ttl
@@ -33,6 +36,7 @@ struct GrantTokenRouter: AccessManagerRouter {
     self.resources = resources
     self.patterns = patterns
     self.meta = meta
+    self.secretKeyExists = secretKeyExists
     self.configuration = configuration
   }
 
@@ -68,6 +72,9 @@ struct GrantTokenRouter: AccessManagerRouter {
   var validationError: Error? {
     if let reason = keyValidationErrorReason {
       return PubNubError(reason, router: self)
+    }
+    if !secretKeyExists {
+      return PubNubError(.missingRequiredParameter, router: self, additional: [Self.missingSecretKeyMessage])
     }
     if resources.isEmpty, patterns.isEmpty {
       return PubNubError(.missingRequiredParameter, router: self, additional: [Self.emptyGrantMessage])

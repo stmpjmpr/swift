@@ -104,3 +104,23 @@ Follow the existing Swift pattern, at the request level as JS does:
 - Early key checks for any request other than Grant Token and Revoke Token.
 - Checking the Secret Key's format beyond empty or non-empty.
 - Adding cases to `PubNubError.Reason`.
+
+## Implementation note
+
+Implemented in `Sources/PubNubServer/`, following the Agent Brief.
+
+- **Keys:** `keysRequired = .publishAndSubscribe` lives in the shared `AccessManagerRouter` extension, next to `service` and `pamVersion`, so it covers both routers. Revoke's private `GrantPathRouter`, which only builds the URL up to `/grant` after validation has passed, keeps its own `.none`. The existing `.missingPublishKey`, `.missingSubscribeKey` and `.missingPublishAndSubscribeKey` reasons are reported; an empty key counts as missing, through Core's `publishKeyExists` / `subscribeKeyExists`.
+- **Secret Key:** `PubNubServer` stores `secretKeyExists` (internal, `!secretKey.isEmpty`) and passes it to both routers. It doesn't keep the Secret Key itself outside the Signer. `GrantTokenRouter` checks it in its `validationError` override, between the key check and the empty-grant check. `RevokeTokenRouter` checks it in `validationErrorDetail` ahead of the empty Token, so Core's default `validationError` runs the key check first. Both report `.missingRequiredParameter` with the detail "Missing Secret Key" (`AccessManagerRouter.missingSecretKeyMessage`). `secretKeyExists` is a required router init parameter with no default, so a new call site can't skip the check by accident. `PubNubServer.init` is still non-throwing, and other requests are still signed with `""`.
+- **Tests:** 15 new, 86 in `PubNubServerTests`.
+  - `GrantTokenRouterTests` (+6): missing Publish Key; missing both keys; missing Publish Key with an empty grant (key error wins); no Secret Key; no Secret Key with an empty grant (Secret Key error wins); no Secret Key with a missing Publish Key (key error wins). The existing missing-Subscribe-Key test covers `.missingSubscribeKey`.
+  - `RevokeTokenRouterTests` (+7): the same six for Revoke (empty Token in place of the empty grant), plus `asURLRequest` failing without a Secret Key, because Revoke overrides `asURL`.
+  - Public API (+2): `grantToken` and `revokeToken` on a client created with `secretKey: ""` complete with `.missingRequiredParameter` and "Missing Secret Key" on the per-call `responseQueue`. The custom session would answer 200, and `MockSessionStream` now counts created URL session tasks, which stays at 0. A temporary mutation (`secretKeyExists = true`) made both tests fail.
+  - The existing router tests now pass `secretKeyExists: true`. No fixture relied on a missing Publish Key.
+- **DocC:** `grantToken` and `revokeToken` list the early failures as a numbered list, in the order they are checked, with "reports the first that applies". The `secretKey` parameter of `PubNubServer.init` says that an empty value makes both fail before sending, and that other requests are still sent signed with the empty key.
+- **README:** the Server SDK example now uses a `guard let` that also rejects an empty `PUBNUB_SECRET_KEY` and stops with `fatalError("Set PUBNUB_SECRET_KEY to the Secret Key of your keyset")`. It compiled when temporarily copied into `Snippets/AccessManager/` and built with `swift build`; the file was then removed. No snippet change.
+- **Validation:** `swift build`; `swift test --filter PubNubServerTests` (86 passed); `xcodebuild test -scheme PubNub -only-testing:PubNubServerTests` (86 passed); `swiftlint --fix` then `swiftlint --strict` on each changed Swift file (0 violations). No Core SDK source changed, so the Core public API is unchanged.
+- **Not run:** integration tests (no credentials here). The integration targets weren't rebuilt; no integration file or public signature changed.
+- **Environment:** `xcode-select` points at the Command Line Tools on this machine, so `swift test` couldn't find XCTest and the `run-swiftlint.sh` hook crashed loading SourceKit. Everything above ran with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+- **Open decisions:**
+  - The key check uses `requestConfig.customConfiguration` when one is given, while the Signer always uses the client's own Publish Key. A custom configuration with a different Publish Key still passes the check and is then rejected by the service. This was already the case and is left alone.
+  - The README stops with `fatalError`. Printing to stderr and calling `exit(1)` would be gentler for a server process, if preferred.
