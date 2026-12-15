@@ -55,7 +55,7 @@ The format is copied from pubnub/swift#287, whose body the release command turne
 ```
 feat(server): add the `PubNubServerSDK` library for trusted server environments
 
-Add the `PubNubServerSDK` library for trusted server environments. A `PubNubServer` client is created with a Secret Key and signs every request it sends, including subscribe, heartbeat and leave.
+Add the `PubNubServerSDK` library for trusted server environments. A `PubNubServer` client is created with a Secret Key and signs every request it sends, including subscribe, heartbeat, leave and file downloads, and the URLs that `generateFileDownloadURL` returns.
 
 feat(access-manager): add `PubNubServer.grantToken`
 
