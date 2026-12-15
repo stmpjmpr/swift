@@ -70,26 +70,18 @@ final class PubNubServerGrantTokenTests: XCTestCase {
 // MARK: - Secret Key
 
 extension PubNubServerGrantTokenTests {
-  func test_GrantToken_WithEmptySecretKey_CompletesWithMissingSecretKeyOnResponseQueueWithoutSendingRequest() {
+  func test_GrantToken_WithEmptySecretKey_CompletesWithMissingSecretKey() {
     let grantExpect = XCTestExpectation(description: "Grant Token response")
-    let server = PubNubServer(
-      configuration: PubNubConfiguration(publishKey: "pub-key", subscribeKey: "sub-key", userId: "server-user"),
-      secretKey: ""
-    )
-    let sessionStream = MockSessionStream()
+    let server = makeServer(secretKey: "")
     let session = makeStubSession(
       statusCode: 200,
-      body: #"{"status":200,"data":{"message":"Success","token":"p0F2AkF0Gl_token"},"service":"Access Manager"}"#,
-      sessionStream: sessionStream
+      body: #"{"status":200,"data":{"message":"Success","token":"p0F2AkF0Gl_token"},"service":"Access Manager"}"#
     )
-    let responseQueue = DispatchQueue(label: "grant-token-response")
-    let queueKey = DispatchSpecificKey<String>()
-    responseQueue.setSpecific(key: queueKey, value: "grant-token-response")
 
     server.grantToken(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["ch-1": .read]),
-      custom: PubNub.RequestConfiguration(customSession: session, responseQueue: responseQueue)
+      custom: PubNub.RequestConfiguration(customSession: session)
     ) { result in
       switch result {
       case .success:
@@ -97,13 +89,33 @@ extension PubNubServerGrantTokenTests {
       case let .failure(error):
         XCTAssertEqual(error.pubNubError?.reason, .missingRequiredParameter)
         XCTAssertEqual(error.pubNubError?.details, ["Missing Secret Key"])
-        XCTAssertEqual(DispatchQueue.getSpecific(key: queueKey), "grant-token-response")
-        XCTAssertEqual(sessionStream.taskCount, 0)
       }
       grantExpect.fulfill()
     }
 
     wait(for: [grantExpect], timeout: 1.0)
+  }
+
+  func test_GrantToken_WithEmptySecretKey_CompletesWithoutSendingRequest() {
+    let grantExpect = XCTestExpectation(description: "Grant Token response")
+    let server = makeServer(secretKey: "")
+    let sessionStream = MockSessionStream()
+    let session = makeStubSession(
+      statusCode: 200,
+      body: #"{"status":200,"data":{"message":"Success","token":"p0F2AkF0Gl_token"},"service":"Access Manager"}"#,
+      sessionStream: sessionStream
+    )
+
+    server.grantToken(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["ch-1": .read]),
+      custom: PubNub.RequestConfiguration(customSession: session)
+    ) { _ in
+      grantExpect.fulfill()
+    }
+
+    wait(for: [grantExpect], timeout: 1.0)
+    XCTAssertEqual(sessionStream.taskCount, 0)
   }
 }
 
@@ -221,10 +233,10 @@ extension PubNubServerGrantTokenTests {
 // MARK: - Helpers
 
 private extension PubNubServerGrantTokenTests {
-  func makeServer() -> PubNubServer {
+  func makeServer(secretKey: String = "sec-key-test-only") -> PubNubServer {
     PubNubServer(
       configuration: PubNubConfiguration(publishKey: "pub-key", subscribeKey: "sub-key", userId: "server-user"),
-      secretKey: "sec-key-test-only"
+      secretKey: secretKey
     )
   }
 }

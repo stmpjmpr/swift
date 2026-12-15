@@ -111,7 +111,7 @@ public class PubNub {
     self.networkSession = container.defaultHTTPSession
     self.fileURLSession = container.fileURLSession
     self.presenceStateContainer = container.presenceStateContainer
-    self.synchronousRequestSigner = container.synchronousRequestSigner
+    self.synchronousRequestSigner = container[AppendedRequestOperatorDependencyKey.self] as? SynchronousRequestSigner
 
     logger.debug(
       .customObject(LogMessageContent.CustomObject(

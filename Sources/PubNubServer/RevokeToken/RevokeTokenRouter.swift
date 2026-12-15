@@ -16,7 +16,6 @@ import PubNubSDK
 /// The Token is percent-encoded in the path with the canonical Access Manager encoding.
 struct RevokeTokenRouter: AccessManagerRouter {
   let token: String
-  /// Whether the client was created with a non-empty Secret Key
   let secretKeyExists: Bool
   let configuration: RouterConfiguration
 
@@ -32,12 +31,14 @@ struct RevokeTokenRouter: AccessManagerRouter {
     .success(defaultQueryItems)
   }
 
-  // The Core SDK's `validationError` checks the keys first, then this
-  var validationErrorDetail: String? {
-    if !secretKeyExists {
-      return Self.missingSecretKeyMessage
+  var validationError: Error? {
+    if let error = keysValidationError {
+      return error
     }
-    return token.isEmpty ? Self.emptyTokenMessage : nil
+    if token.isEmpty {
+      return PubNubError(.missingRequiredParameter, router: self, additional: [Self.emptyTokenMessage])
+    }
+    return nil
   }
 
   // The Core SDK's URL building percent-encodes the path itself, which would encode the `%` of an
@@ -69,6 +70,8 @@ private struct GrantPathRouter: AccessManagerRouter {
 
   var category: String { "Revoke Token" }
   var keysRequired: PNKeyRequirement { .none }
+  // ``RevokeTokenRouter`` has validated the keys and the Secret Key before it builds its URL with this
+  var secretKeyExists: Bool { true }
 
   var path: Result<String, Error> {
     .success(grantPath)

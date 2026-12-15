@@ -190,7 +190,11 @@ final class PubNubServerIntegrationTests: XCTestCase {
         server.pubnub.download(file: sendResponse.file, toFileURL: localFileURL) { downloadResult in
           switch downloadResult {
           case let .success(downloadResponse):
-            XCTAssertEqual(try? String(contentsOf: downloadResponse.file.fileURL, encoding: .utf8), "signed download")
+            do {
+              XCTAssertEqual(try String(contentsOf: downloadResponse.file.fileURL, encoding: .utf8), "signed download")
+            } catch {
+              XCTFail("Unexpected error reading the downloaded file: \(error)")
+            }
           case let .failure(error):
             XCTFail("Unexpected error: \(error)")
           }

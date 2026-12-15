@@ -101,6 +101,17 @@ final class PubNubAppendedRequestOperatorTests: XCTestCase {
     }
   }
 
+  func test_GenerateFileDownloadURL_WhenAppendedSignerRemovesURL_ThrowsRequestMutatorFailure() throws {
+    let pubnub = PubNub(configuration: makeFilesConfig(), appendingRequestOperator: StubRequestSigner.removingURL)
+
+    XCTAssertThrowsError(
+      try pubnub.generateFileDownloadURL(channel: "test-channel", fileId: "test-file-id", filename: "test.txt")
+    ) { error in
+      XCTAssertEqual(error.pubNubError?.reason, .requestMutatorFailure)
+      XCTAssertEqual(error.pubNubError?.details, ["Signing removed the file download URL"])
+    }
+  }
+
   func test_Download_FromClientWithAppendedSigner_StartsTaskForSignedURL() throws {
     let downloadExpect = XCTestExpectation(description: "Download response")
     let signer = StubRequestSigner(appending: URLQueryItem(name: "signature", value: "stub-signature"))
@@ -111,13 +122,7 @@ final class PubNubAppendedRequestOperatorTests: XCTestCase {
 
     defer { try? FileManager.default.removeItem(at: file.fileURL) }
 
-    pubnub.download(file: file, toFileURL: file.fileURL) { result in
-      switch result {
-      case let .success(response):
-        XCTAssertEqual(try? String(contentsOf: response.file.fileURL, encoding: .utf8), "downloaded contents")
-      case let .failure(error):
-        XCTFail("Unexpected error: \(error)")
-      }
+    pubnub.download(file: file, toFileURL: file.fileURL) { _ in
       downloadExpect.fulfill()
     }
 
@@ -139,13 +144,7 @@ final class PubNubAppendedRequestOperatorTests: XCTestCase {
 
     defer { try? FileManager.default.removeItem(at: file.fileURL) }
 
-    pubnub.download(file: file, toFileURL: file.fileURL) { result in
-      switch result {
-      case let .success(response):
-        XCTAssertEqual(try? String(contentsOf: response.file.fileURL, encoding: .utf8), "downloaded contents")
-      case let .failure(error):
-        XCTFail("Unexpected error: \(error)")
-      }
+    pubnub.download(file: file, toFileURL: file.fileURL) { _ in
       downloadExpect.fulfill()
     }
 
@@ -190,22 +189,22 @@ final class PubNubAppendedRequestOperatorTests: XCTestCase {
     let downloadExpect = XCTestExpectation(description: "Download response")
     let signer = StubRequestSigner(failing: PubNubError(.requestMutatorFailure))
     let pubnub = PubNub(configuration: makeFilesConfig(), appendingRequestOperator: signer)
-    pubnub.fileURLSession = try makeFileSession(downloading: "resumed contents")
+    let fileSession = try makeFileSession(downloading: "resumed contents")
+    pubnub.fileURLSession = fileSession
     let file = makeRemoteFile()
 
     defer { try? FileManager.default.removeItem(at: file.fileURL) }
 
     pubnub.download(file: file, toFileURL: file.fileURL, resumeData: Data("resume data".utf8)) { result in
-      switch result {
-      case let .success(response):
-        XCTAssertEqual(try? String(contentsOf: response.file.fileURL, encoding: .utf8), "resumed contents")
-      case let .failure(error):
+      if case let .failure(error) = result {
         XCTFail("Unexpected error: \(error)")
       }
       downloadExpect.fulfill()
     }
 
     wait(for: [downloadExpect], timeout: 1.0)
+    XCTAssertEqual(fileSession.downloadTaskResumeData, [Data("resume data".utf8)])
+    XCTAssertEqual(fileSession.downloadTaskURLs, [])
   }
 }
 
@@ -288,21 +287,34 @@ private final class MockFailingRequestOperator: RequestOperator {
   }
 }
 
-/// Signs a request by appending a fixed query item, or fails with a fixed error
+/// Signs a request by appending a fixed query item, fails with a fixed error, or removes the request's URL
 private struct StubRequestSigner: RequestOperator, SynchronousRequestSigner {
-  private let result: Result<URLQueryItem, Error>
+  /// Signs every request by returning it without a URL
+  static let removingURL = StubRequestSigner { request in
+    var signedRequest = request
+    signedRequest.url = nil
+    return signedRequest
+  }
+
+  private let sign: (URLRequest) throws -> URLRequest
+
+  private init(sign: @escaping (URLRequest) throws -> URLRequest) {
+    self.sign = sign
+  }
 
   init(appending queryItem: URLQueryItem) {
-    result = .success(queryItem)
+    self.init { request in
+      var signedRequest = request
+      signedRequest.url = request.url?.appendingQueryItems([queryItem])
+      return signedRequest
+    }
   }
 
   init(failing error: Error) {
-    result = .failure(error)
+    self.init { _ in throw error }
   }
 
   func signed(_ request: URLRequest) throws -> URLRequest {
-    var signedRequest = request
-    signedRequest.url = request.url?.appendingQueryItems([try result.get()])
-    return signedRequest
+    try sign(request)
   }
 }

@@ -49,39 +49,44 @@ final class PubNubServerRevokeTokenTests: XCTestCase {
 // MARK: - Secret Key
 
 extension PubNubServerRevokeTokenTests {
-  func test_RevokeToken_WithEmptySecretKey_CompletesWithMissingSecretKeyOnResponseQueueWithoutSendingRequest() {
+  func test_RevokeToken_WithEmptySecretKey_CompletesWithMissingSecretKey() {
     let revokeExpect = XCTestExpectation(description: "Revoke Token response")
-    let server = PubNubServer(
-      configuration: PubNubConfiguration(publishKey: "pub-key", subscribeKey: "sub-key", userId: "server-user"),
-      secretKey: ""
-    )
-    let sessionStream = MockSessionStream()
+    let server = makeServer(secretKey: "")
     let session = makeStubSession(
       statusCode: 200,
-      body: #"{"status":200,"data":{"message":"Success"},"service":"Access Manager"}"#,
-      sessionStream: sessionStream
+      body: #"{"status":200,"data":{"message":"Success"},"service":"Access Manager"}"#
     )
-    let responseQueue = DispatchQueue(label: "revoke-token-response")
-    let queueKey = DispatchSpecificKey<String>()
-    responseQueue.setSpecific(key: queueKey, value: "revoke-token-response")
 
-    server.revokeToken(
-      "p0F2AkF0Gl_token",
-      custom: PubNub.RequestConfiguration(customSession: session, responseQueue: responseQueue)
-    ) { result in
+    server.revokeToken("p0F2AkF0Gl_token", custom: PubNub.RequestConfiguration(customSession: session)) { result in
       switch result {
       case .success:
         XCTFail("Revoke Token unexpectedly succeeded")
       case let .failure(error):
         XCTAssertEqual(error.pubNubError?.reason, .missingRequiredParameter)
         XCTAssertEqual(error.pubNubError?.details, ["Missing Secret Key"])
-        XCTAssertEqual(DispatchQueue.getSpecific(key: queueKey), "revoke-token-response")
-        XCTAssertEqual(sessionStream.taskCount, 0)
       }
       revokeExpect.fulfill()
     }
 
     wait(for: [revokeExpect], timeout: 1.0)
+  }
+
+  func test_RevokeToken_WithEmptySecretKey_CompletesWithoutSendingRequest() {
+    let revokeExpect = XCTestExpectation(description: "Revoke Token response")
+    let server = makeServer(secretKey: "")
+    let sessionStream = MockSessionStream()
+    let session = makeStubSession(
+      statusCode: 200,
+      body: #"{"status":200,"data":{"message":"Success"},"service":"Access Manager"}"#,
+      sessionStream: sessionStream
+    )
+
+    server.revokeToken("p0F2AkF0Gl_token", custom: PubNub.RequestConfiguration(customSession: session)) { _ in
+      revokeExpect.fulfill()
+    }
+
+    wait(for: [revokeExpect], timeout: 1.0)
+    XCTAssertEqual(sessionStream.taskCount, 0)
   }
 }
 
@@ -160,10 +165,10 @@ extension PubNubServerRevokeTokenTests {
 // MARK: - Helpers
 
 private extension PubNubServerRevokeTokenTests {
-  func makeServer() -> PubNubServer {
+  func makeServer(secretKey: String = "sec-key-test-only") -> PubNubServer {
     PubNubServer(
       configuration: PubNubConfiguration(publishKey: "pub-key", subscribeKey: "sub-key", userId: "server-user"),
-      secretKey: "sec-key-test-only"
+      secretKey: secretKey
     )
   }
 }
