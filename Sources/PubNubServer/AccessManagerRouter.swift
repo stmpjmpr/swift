@@ -14,7 +14,10 @@ import PubNubSDK
 /// A router for an Access Manager request under the keyset's grant path.
 ///
 /// Its requests carry none of the client's own Auth Key or Token, and are never retried automatically.
-protocol AccessManagerRouter: AutomaticRetryExemptRouter {}
+protocol AccessManagerRouter: AutomaticRetryExemptRouter {
+  /// Whether the client was created with a non-empty Secret Key
+  var secretKeyExists: Bool { get }
+}
 
 extension AccessManagerRouter {
   // Access Manager has no `PubNubService` case, and adding one would change the Core SDK's public API
@@ -26,6 +29,19 @@ extension AccessManagerRouter {
 
   /// The validation message when the client was created with an empty Secret Key
   static var missingSecretKeyMessage: String { "Missing Secret Key" }
+
+  /// The error for a missing Publish or Subscribe Key, or else for an empty Secret Key, if either applies.
+  ///
+  /// Each router reports this before the errors of its own inputs.
+  var keysValidationError: Error? {
+    if let reason = keyValidationErrorReason {
+      return PubNubError(reason, router: self)
+    }
+    if !secretKeyExists {
+      return PubNubError(.missingRequiredParameter, router: self, additional: [Self.missingSecretKeyMessage])
+    }
+    return nil
+  }
 
   /// The path of the Grant Token endpoint, which Revoke Token extends with the Token
   var grantPath: String {

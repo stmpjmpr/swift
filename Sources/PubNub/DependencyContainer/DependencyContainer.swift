@@ -167,10 +167,6 @@ extension DependencyContainer {
     self[AppendedRequestOperatorDependencyKey.self]
   }
 
-  var synchronousRequestSigner: SynchronousRequestSigner? {
-    appendedRequestOperator as? SynchronousRequestSigner
-  }
-
   fileprivate var instanceIDOperator: RequestOperator? {
     configuration.useInstanceId ? InstanceIdOperator(instanceID: instanceID.uuidString) : nil
   }

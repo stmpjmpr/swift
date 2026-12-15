@@ -10,10 +10,10 @@
 
 import XCTest
 import PubNubSDK
-import PubNubServerSDK
+@testable import PubNubServerSDK
 
 final class PubNubServerFileDownloadTests: XCTestCase {
-  func test_GenerateFileDownloadURL_FromServerClient_AddsTimestampThenSignature() throws {
+  func test_GenerateFileDownloadURL_FromServerClient_ReturnsURLSignedWithSecretKey() throws {
     let server = PubNubServer(
       configuration: PubNubConfiguration(publishKey: "pub-c-key", subscribeKey: "sub-c-key", userId: "user"),
       secretKey: "sec-c-test-only-not-a-real-key"
@@ -21,9 +21,15 @@ final class PubNubServerFileDownloadTests: XCTestCase {
 
     let url = try server.pubnub.generateFileDownloadURL(channel: "channel", fileId: "file-id", filename: "name.txt")
 
-    let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+    // The `timestamp` is the client's clock, so the expected URL is the unsigned URL signed at that `timestamp`
+    var components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+    let queryItems = try XCTUnwrap(components.percentEncodedQueryItems)
+    let timestamp = try XCTUnwrap(Int(try XCTUnwrap(queryItems.first { $0.name == "timestamp" }?.value)))
+    components.percentEncodedQueryItems = queryItems.filter { !["timestamp", "signature"].contains($0.name) }
+    let unsignedRequest = URLRequest(url: try XCTUnwrap(components.url))
+    let expectedRequest = try RequestSigner(publishKey: "pub-c-key", secretKey: "sec-c-test-only-not-a-real-key")
+      .signed(unsignedRequest, timestamp: timestamp)
     XCTAssertEqual(components.percentEncodedPath, "/v1/files/sub-c-key/channels/channel/files/file-id/name.txt")
-    XCTAssertEqual(components.queryItems?.map(\.name), ["pnsdk", "uuid", "timestamp", "signature"])
-    XCTAssertTrue(try XCTUnwrap(components.queryItems?.last?.value).hasPrefix("v2."))
+    XCTAssertEqual(url, expectedRequest.url)
   }
 }
