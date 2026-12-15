@@ -29,7 +29,7 @@ Implemented as far as this environment allows. The two unticked boxes fail for r
   - A copy with iOS 15.0 and macOS 12.0 fails on 29 warnings, all deprecation and `Sendable` warnings in the Core SDK. The base commit's podspec, with the same targets raised, gives the same 29 warnings. With `--allow-warnings`, the raised copy passes for iOS and macOS.
   - The pod contains only the Core SDK: `source_files` is `Sources/PubNub/**/*.swift`, and nothing under `Sources/PubNub` refers to the Server SDK.
   - tvOS and watchOS were not linted.
-- **Not run:** integration tests, because there are no credentials here.
+- **Integration tests:** on 2026-12-15, all 9 `PubNubServerIntegrationTests` passed with `xcodebuild test` (`PubNubIntegration` scheme, macOS, Xcode 27.2) against a testing keyset with Access Manager and Token revoke on, so Signatures are enforced. The keyset also has Storage & Playback with delete-from-history and Presence on, because the tests' cleanup deletes the channel's history. See ticket 04 for details. The rest of the integration suite wasn't run.
 - **Open decisions:**
   - The release bot normally writes changelog entries from the PR body. At release time, either fold this `Unreleased` entry into the bot's entry or give it the release version. The `pubnub-yml` validator (`client-engineering-deployment-tools`) couldn't be read from here, so it's unknown whether it accepts a non-numeric `version`.
   - A human should decide whether `pod lib lint` needs `--allow-warnings` or a raised minimum, then rerun it on a toolchain that accepts the real podspec.
