@@ -23,6 +23,7 @@ final class GrantTokenRouterTests: XCTestCase {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": [.read, .write]]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -37,6 +38,7 @@ final class GrantTokenRouterTests: XCTestCase {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": [.read, .write]]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -58,6 +60,7 @@ final class GrantTokenRouterTests: XCTestCase {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -76,6 +79,7 @@ final class GrantTokenRouterTests: XCTestCase {
         groups: ["cg-.*": [.read, .manage]],
         uuids: ["user-.*": [.get, .update, .delete]]
       ),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -100,6 +104,7 @@ final class GrantTokenRouterTests: XCTestCase {
         uuids: ["alice": .get]
       ),
       patterns: PubNubServer.TokenResources(groups: ["cg-.*": .read]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -121,6 +126,7 @@ final class GrantTokenRouterTests: XCTestCase {
       ttl: 60,
       authorizedUserId: "alice",
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -141,6 +147,7 @@ final class GrantTokenRouterTests: XCTestCase {
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
       meta: ["role": "admin", "level": 3, "ratio": 0.5, "active": true],
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -165,6 +172,7 @@ final class GrantTokenRouterTests: XCTestCase {
         dataSyncRelationships: ["assignment.alice": [.get, .create]],
         dataSyncMemberships: ["membership-1": [.get, .create, .update, .delete]]
       ),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -188,6 +196,7 @@ final class GrantTokenRouterTests: XCTestCase {
         dataSyncRelationships: ["^assignment\\..*": .delete],
         dataSyncMemberships: ["^member-.*": .update]
       ),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -208,7 +217,7 @@ final class GrantTokenRouterTests: XCTestCase {
 
 extension GrantTokenRouterTests {
   func test_GrantToken_WithNoResourcesOrPatterns_FailsWithMissingRequiredParameter() {
-    let router = GrantTokenRouter(ttl: 60, configuration: configuration)
+    let router = GrantTokenRouter(ttl: 60, secretKeyExists: true, configuration: configuration)
 
     let error = router.validationError?.pubNubError
 
@@ -221,6 +230,7 @@ extension GrantTokenRouterTests {
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: [:], groups: [:], uuids: [:]),
       patterns: PubNubServer.TokenResources(),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -230,7 +240,7 @@ extension GrantTokenRouterTests {
   }
 
   func test_GrantToken_WithEmptyGrant_FailsToBuildRequest() {
-    let router = GrantTokenRouter(ttl: 60, configuration: configuration)
+    let router = GrantTokenRouter(ttl: 60, secretKeyExists: true, configuration: configuration)
 
     let result = router.asURLRequest
 
@@ -243,6 +253,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      secretKeyExists: true,
       configuration: PubNubConfiguration(publishKey: "pub-key", subscribeKey: "", userId: "server-user")
     )
 
@@ -251,12 +262,87 @@ extension GrantTokenRouterTests {
     XCTAssertEqual(error?.reason, .missingSubscribeKey)
   }
 
+  func test_GrantToken_WithMissingPublishKey_FailsWithMissingPublishKey() {
+    let router = GrantTokenRouter(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      secretKeyExists: true,
+      configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishKey)
+  }
+
+  func test_GrantToken_WithMissingPublishAndSubscribeKeys_FailsWithMissingPublishAndSubscribeKey() {
+    let router = GrantTokenRouter(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      secretKeyExists: true,
+      configuration: PubNubConfiguration(publishKey: "", subscribeKey: "", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishAndSubscribeKey)
+  }
+
+  func test_GrantToken_WithMissingPublishKeyAndEmptyGrant_FailsWithMissingPublishKey() {
+    let router = GrantTokenRouter(
+      ttl: 60,
+      secretKeyExists: true,
+      configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishKey)
+  }
+
+  func test_GrantToken_WithoutSecretKey_FailsWithMissingRequiredParameter() {
+    let router = GrantTokenRouter(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      secretKeyExists: false,
+      configuration: configuration
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingRequiredParameter)
+    XCTAssertEqual(error?.details, ["Missing Secret Key"])
+  }
+
+  func test_GrantToken_WithoutSecretKeyAndWithEmptyGrant_FailsWithMissingSecretKey() {
+    let router = GrantTokenRouter(ttl: 60, secretKeyExists: false, configuration: configuration)
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingRequiredParameter)
+    XCTAssertEqual(error?.details, ["Missing Secret Key"])
+  }
+
+  func test_GrantToken_WithoutSecretKeyAndWithMissingPublishKey_FailsWithMissingPublishKey() {
+    let router = GrantTokenRouter(
+      ttl: 60,
+      resources: PubNubServer.TokenResources(channels: ["room-1": .read]),
+      secretKeyExists: false,
+      configuration: PubNubConfiguration(publishKey: nil, subscribeKey: "sub-key", userId: "server-user")
+    )
+
+    let error = router.validationError?.pubNubError
+
+    XCTAssertEqual(error?.reason, .missingPublishKey)
+  }
+
   func test_GrantToken_WithEveryChannelPermission_PassesValidation() {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(
         channels: ["room-1": [.read, .write, .manage, .delete, .create, .get, .update, .join]]
       ),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -272,6 +358,7 @@ extension GrantTokenRouterTests {
         groups: ["cg-1": [.read, .manage]],
         uuids: ["alice": [.get, .update, .delete]]
       ),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -288,6 +375,7 @@ extension GrantTokenRouterTests {
         dataSyncRelationships: ["^assignment\\..*": [.get, .create, .update, .delete]],
         dataSyncMemberships: ["^member-.*": [.get, .create, .update, .delete]]
       ),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -300,6 +388,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(dataSyncEntities: ["vehicle.corolla": [.get, .read]]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -317,6 +406,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       patterns: PubNubServer.TokenResources(dataSyncRelationships: ["^assignment\\..*": [.join, .manage]]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -334,6 +424,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(dataSyncMemberships: ["membership-1": .dataSyncAll]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -351,6 +442,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(channels: ["room-1": PAMPermission(rawValue: 256)]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -368,6 +460,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(groups: ["cg-1": [.read, .join]]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -384,6 +477,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       patterns: PubNubServer.TokenResources(groups: ["cg-.*": [.write, .delete]]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -401,6 +495,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(uuids: ["alice": [.get, .read]]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -417,6 +512,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       patterns: PubNubServer.TokenResources(uuids: ["user-.*": .join]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -434,6 +530,7 @@ extension GrantTokenRouterTests {
       ttl: 60,
       resources: PubNubServer.TokenResources(groups: ["cg-b": .write, "cg-a": .join], uuids: ["alice": .read]),
       patterns: PubNubServer.TokenResources(groups: ["cg-.*": .get]),
+      secretKeyExists: true,
       configuration: configuration
     )
 
@@ -455,6 +552,7 @@ extension GrantTokenRouterTests {
     let router = GrantTokenRouter(
       ttl: 60,
       resources: PubNubServer.TokenResources(groups: ["cg-1": .join]),
+      secretKeyExists: true,
       configuration: configuration
     )
 

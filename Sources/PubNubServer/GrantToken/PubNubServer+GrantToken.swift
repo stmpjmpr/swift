@@ -19,12 +19,20 @@ public extension PubNubServer {
   /// To check what a Token grants, pass it to `PubNub/parse(token:)`, whose `resources` and `patterns`
   /// read back in the same shape as the `resources` and `patterns` you pass here.
   ///
-  /// The call fails before sending any request when `resources` and `patterns` are both empty
-  /// (`PubNubError.Reason.missingRequiredParameter`), or when an entry holds a permission its resource
-  /// type doesn't accept (`PubNubError.Reason.invalidArguments`); see ``TokenResources`` for the accepted
-  /// permissions. Access Manager judges every other input, including the range of `ttl`, and its
-  /// rejections fail with the same `PubNubError` reasons as other requests, such as
-  /// `PubNubError.Reason.forbidden`.
+  /// The call fails before sending any request in these cases, and reports the first that applies:
+  ///
+  /// 1. The configuration has no Publish Key, no Subscribe Key, or neither, and the call fails with
+  ///    `PubNubError.Reason.missingPublishKey`, `PubNubError.Reason.missingSubscribeKey` or
+  ///    `PubNubError.Reason.missingPublishAndSubscribeKey`. An empty key counts as missing.
+  /// 2. The client was created with an empty Secret Key, and the call fails with
+  ///    `PubNubError.Reason.missingRequiredParameter`.
+  /// 3. `resources` and `patterns` are both empty, and the call fails with
+  ///    `PubNubError.Reason.missingRequiredParameter`.
+  /// 4. An entry holds a permission its resource type doesn't accept, and the call fails with
+  ///    `PubNubError.Reason.invalidArguments`; see ``TokenResources`` for the accepted permissions.
+  ///
+  /// Access Manager judges every other input, including the range of `ttl`, and its rejections fail with
+  /// the same `PubNubError` reasons as other requests, such as `PubNubError.Reason.forbidden`.
   ///
   /// A failed request isn't retried automatically, whatever the configuration's `automaticRetry`.
   ///
@@ -51,6 +59,7 @@ public extension PubNubServer {
       resources: resources,
       patterns: patterns,
       meta: meta,
+      secretKeyExists: secretKeyExists,
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 

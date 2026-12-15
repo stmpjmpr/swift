@@ -18,9 +18,17 @@ public extension PubNubServer {
   /// Requests that present a revoked Token fail with `PubNubError.Reason.forbidden`, though a revocation
   /// can take up to a minute to take effect.
   ///
-  /// The call fails before sending any request when `token` is empty
-  /// (`PubNubError.Reason.missingRequiredParameter`). Access Manager judges every other Token, and its
-  /// rejections fail with the same `PubNubError` reasons as other requests.
+  /// The call fails before sending any request in these cases, and reports the first that applies:
+  ///
+  /// 1. The configuration has no Publish Key, no Subscribe Key, or neither, and the call fails with
+  ///    `PubNubError.Reason.missingPublishKey`, `PubNubError.Reason.missingSubscribeKey` or
+  ///    `PubNubError.Reason.missingPublishAndSubscribeKey`. An empty key counts as missing.
+  /// 2. The client was created with an empty Secret Key, and the call fails with
+  ///    `PubNubError.Reason.missingRequiredParameter`.
+  /// 3. `token` is empty, and the call fails with `PubNubError.Reason.missingRequiredParameter`.
+  ///
+  /// Access Manager judges every other Token, and its rejections fail with the same `PubNubError` reasons
+  /// as other requests.
   ///
   /// A failed request isn't retried automatically, whatever the configuration's `automaticRetry`.
   ///
@@ -39,6 +47,7 @@ public extension PubNubServer {
   ) {
     let router = RevokeTokenRouter(
       token: token,
+      secretKeyExists: secretKeyExists,
       configuration: requestConfig.customConfiguration ?? pubnub.configuration
     )
 
