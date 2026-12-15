@@ -30,6 +30,8 @@ public class PubNub {
   let subscription: SubscriptionSession
   // Container that holds current Presence states for given channels/channel groups
   let presenceStateContainer: PubNubPresenceStateContainer
+  /// Signs the file download URLs that no session's operators see, when the appended request operator can
+  let synchronousRequestSigner: SynchronousRequestSigner?
 
   /// Creates a PubNub session with the specified configuration
   ///
@@ -109,6 +111,7 @@ public class PubNub {
     self.networkSession = container.defaultHTTPSession
     self.fileURLSession = container.fileURLSession
     self.presenceStateContainer = container.presenceStateContainer
+    self.synchronousRequestSigner = container.synchronousRequestSigner
 
     logger.debug(
       .customObject(LogMessageContent.CustomObject(

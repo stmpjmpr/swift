@@ -159,6 +159,52 @@ final class PubNubServerIntegrationTests: XCTestCase {
     wait(for: [leaveExpect], timeout: 10.0)
   }
 
+  func test_DownloadFile_FromServerClientOnSignatureEnforcingKeyset_ReturnsUploadedContents() throws {
+    let downloadExpect = XCTestExpectation(description: "Download response")
+    let server = makeServer()
+    server.pubnub.fileURLSession = URLSession(configuration: .default, delegate: FileSessionManager(), delegateQueue: .main)
+    let channel = randomString()
+    let localFileURL = FileManager.default.temporaryDirectory.appendingPathComponent(randomString())
+    var uploadedFile: PubNubFile?
+
+    defer {
+      if let uploadedFile {
+        waitForCompletion {
+          server.pubnub.remove(fileId: uploadedFile.fileId, filename: uploadedFile.filename, channel: channel, completion: $0)
+        }
+      }
+      waitForCompletion {
+        server.pubnub.deleteMessageHistory(from: channel, completion: $0)
+      }
+      try? FileManager.default.removeItem(at: localFileURL)
+    }
+
+    server.pubnub.send(
+      .data(Data("signed download".utf8), contentType: "text/plain"),
+      channel: channel,
+      remoteFilename: "signed-download.txt"
+    ) { sendResult in
+      switch sendResult {
+      case let .success(sendResponse):
+        uploadedFile = sendResponse.file
+        server.pubnub.download(file: sendResponse.file, toFileURL: localFileURL) { downloadResult in
+          switch downloadResult {
+          case let .success(downloadResponse):
+            XCTAssertEqual(try? String(contentsOf: downloadResponse.file.fileURL, encoding: .utf8), "signed download")
+          case let .failure(error):
+            XCTFail("Unexpected error: \(error)")
+          }
+          downloadExpect.fulfill()
+        }
+      case let .failure(error):
+        XCTFail("Unexpected upload error: \(error)")
+        downloadExpect.fulfill()
+      }
+    }
+
+    wait(for: [downloadExpect], timeout: 30.0)
+  }
+
   func test_GrantToken_WithChannelsGroupsAndUserIds_ParsesBackWithSamePermissions() throws {
     let grantExpect = XCTestExpectation(description: "Grant Token response")
     let server = makeServer()
