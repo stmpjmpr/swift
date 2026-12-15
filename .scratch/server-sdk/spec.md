@@ -148,7 +148,7 @@ Apps that link only the Core SDK are unchanged: no Secret Key concept, no server
 - Xcode project: a new framework target for the Server SDK with a shared scheme (for Carthage), and a unit test target included in the existing `PubNub` scheme. Both Core and Server framework targets set a common Swift package name so `package` access compiles.
 - CocoaPods: the podspec's source files are narrowed to the Core SDK only, and it passes a package name so `package` declarations compile.
 - Platforms: same minimums as the Core SDK.
-- Release metadata: a `.pubnub.yml` changelog entry and the feature codes `ACCESS-GRANT-TOKEN`, `ACCESS-REVOKE-TOKEN`, `ACCESS-SECRET-KEY-ALL-ACCESS`. No version bump in any file.
+- Release metadata: the feature codes `ACCESS-GRANT-TOKEN`, `ACCESS-REVOKE-TOKEN`, `ACCESS-SECRET-KEY-ALL-ACCESS` in `.pubnub.yml`, and the release notes drafted as `feat:` lines for the upstream PR body. The branch adds no changelog entry: upstream's release command writes it, with the version bump, from the PR body. No version bump in any file.
 
 ### Risks to retire first
 
