@@ -6,7 +6,7 @@ Spec: `.scratch/server-sdk/spec.md` (Signing; Core SDK hooks; Seams 3, 4).
 
 **Blocked by:** none.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Problem
 
@@ -38,15 +38,15 @@ Sign both, as JS does, rather than documenting an exception.
 
 ## Acceptance criteria
 
-- [ ] `download(file:toFileURL:)` from a `PubNubServer` client sends the PubNub-origin GET with `timestamp` and `signature`, computed over the path and query as sent.
-- [ ] `generateFileDownloadURL` on a `PubNubServer` client returns a URL with `timestamp` and `signature`. On a plain `PubNub` client the URL is unchanged.
-- [ ] A signed-body failure or other signing error surfaces as the download's or the call's error, not as an unsigned request.
-- [ ] Seam 3 tests: a client built through the hook signs the download request and the generated URL; a client built without it does not.
-- [ ] Integration test: a `PubNubServer` client uploads a file and downloads it on a Signature-enforcing keyset with no auth Token.
-- [ ] DocC on `PubNubServer` (and `generateFileDownloadURL` if it mentions signing) states:
+- [x] `download(file:toFileURL:)` from a `PubNubServer` client sends the PubNub-origin GET with `timestamp` and `signature`, computed over the path and query as sent.
+- [x] `generateFileDownloadURL` on a `PubNubServer` client returns a URL with `timestamp` and `signature`. On a plain `PubNub` client the URL is unchanged.
+- [x] A signed-body failure or other signing error surfaces as the download's or the call's error, not as an unsigned request.
+- [x] Seam 3 tests: a client built through the hook signs the download request and the generated URL; a client built without it does not.
+- [x] Integration test: a `PubNubServer` client uploads a file and downloads it on a Signature-enforcing keyset with no auth Token.
+- [x] DocC on `PubNubServer` (and `generateFileDownloadURL` if it mentions signing) states:
   - a signed download URL stops working once its `timestamp` falls outside the service's Signature window, as with JS `getFileUrl`;
   - a download resumed from `resumeData` replays the original signed request and can fail for the same reason.
-- [ ] Core SDK public API is unchanged.
+- [x] Core SDK public API is unchanged.
 
 ## Comments
 
@@ -87,20 +87,20 @@ So the GET to `/v1/files/{subscribeKey}/channels/{channel}/files/{id}/{name}` go
 
 **Acceptance criteria:**
 
-- [ ] `download(file:toFileURL:)` from a `PubNubServer` client sends the PubNub-origin GET with `timestamp` and `signature`, computed over the path and query as sent.
-- [ ] `generateFileDownloadURL` on a `PubNubServer` client returns a URL with `timestamp` and `signature`. On a plain `PubNub` client the URL is unchanged.
-- [ ] A signing error makes `generateFileDownloadURL` throw, and makes `download` complete with that error without starting a task.
-- [ ] Core SDK unit tests (Seam 3):
+- [x] `download(file:toFileURL:)` from a `PubNubServer` client sends the PubNub-origin GET with `timestamp` and `signature`, computed over the path and query as sent.
+- [x] `generateFileDownloadURL` on a `PubNubServer` client returns a URL with `timestamp` and `signature`. On a plain `PubNub` client the URL is unchanged.
+- [x] A signing error makes `generateFileDownloadURL` throw, and makes `download` complete with that error without starting a task.
+- [x] Core SDK unit tests (Seam 3):
   - a client created through the hook with a stub signer returns a signed URL from `generateFileDownloadURL`, and its `download` starts a task for that URL;
   - a client created without the hook does neither;
   - a throwing stub signer's error reaches the caller.
-- [ ] Integration test in `PubNubServerIntegrationTests`: a `PubNubServer` client with no auth Token uploads a file and downloads it on a Signature-enforcing keyset, cleaning up with `defer`. The keyset needs Files as well as Access Manager turned on. It must build with `xcodebuild build-for-testing` (`PubNubIntegration` scheme). If no credentials are available, report that it hasn't run, as ticket 04 did, rather than ticking it.
-- [ ] `PubNubServer` DocC states that:
+- [x] Integration test in `PubNubServerIntegrationTests`: a `PubNubServer` client with no auth Token uploads a file and downloads it on a Signature-enforcing keyset, cleaning up with `defer`. The keyset needs Files as well as Access Manager turned on. It must build with `xcodebuild build-for-testing` (`PubNubIntegration` scheme). If no credentials are available, report that it hasn't run, as ticket 04 did, rather than ticking it.
+- [x] `PubNubServer` DocC states that:
   - a signed download URL stops working once its `timestamp` falls outside the service's Signature window, as with the JavaScript SDK's `getFileUrl`;
   - a download resumed from `resumeData` replays the original signed request and can fail for the same reason.
-- [ ] ADR-0002 lists the new hook.
-- [ ] The Core SDK's public API is unchanged: no new or changed `public` or `open` declarations.
-- [ ] `swiftlint --strict` passes on changed files, and `xcodebuild test` passes for `PubNubTests` and `PubNubServerTests`.
+- [x] ADR-0002 lists the new hook.
+- [x] The Core SDK's public API is unchanged: no new or changed `public` or `open` declarations.
+- [x] `swiftlint --strict` passes on changed files, and `xcodebuild test` passes for `PubNubTests` and `PubNubServerTests`.
 
 **Out of scope:**
 
@@ -125,3 +125,15 @@ Implemented. The Core SDK's public API is unchanged.
 - **Validation:** `swift build` passes. `xcodebuild test` (`PubNub` scheme, macOS) passes, with 969 `PubNubTests` and 73 `PubNubServerTests`. `xcodebuild build-for-testing -scheme PubNubIntegration` and `xcodebuild build -scheme PubNubServerSDK` both succeed. `swiftlint --strict` finds no violations in the changed files. Under `swift test`, the focused suites pass, apart from `FileManagementRouterTests`' fixture-based tests, which fail with `jsonResourceNotFound` because SwiftPM doesn't bundle those fixtures. That failure isn't caused by this change, and Xcode runs those tests green.
 - **Not run:** the integration tests, because no credentials are available here. The new download test only builds. Its acceptance box stays unticked until it runs on a keyset with Files and Access Manager turned on.
 - **Open decisions:** the signer comes from casting the appended operator, not from a new parameter, so any future appended operator that conforms will also sign downloads. The "signed request has no URL" error can't happen with `RequestSigner`, so no test covers it. Network logging still prints the signed download URL, which is out of scope as in the spec.
+
+Resolved on 2026-12-15 on `access-manager-server` (merge `ce60aa7`).
+
+- **Review fixes** (`c23936b`), which supersede parts of the note above:
+  - `PubNub.init(container:)` now casts the appended operator to `SynchronousRequestSigner` itself, and the `DependencyContainer` accessor is gone.
+  - `PubNubServerFileDownloadTests` now checks that the URL's `signature` equals `RequestSigner`'s for that request and `timestamp`, so the Server client is pinned to its Signer.
+  - A new Core test covers the "Signing removed the file download URL" error.
+  - The resume test now asserts that the task was created from the resume data and not from a URL.
+- **Unit tests:** `xcodebuild test` (`PubNub` scheme, macOS) passed on the merged branch, with 970 `PubNubTests` and 90 `PubNubServerTests`.
+- **Integration tests:** all 10 `PubNubServerIntegrationTests` passed, including `test_DownloadFile_FromServerClientOnSignatureEnforcingKeyset_ReturnsUploadedContents`. They ran against the testing keyset once Files was turned on alongside Access Manager. The run's log contains no Secret Key.
+- **Flaky first run:** before Files was on, Revoke Token, subscribe and heartbeat timed out once. All three passed on the rerun and in the final run, and no change here touches those paths.
+- **Still open, outside this ticket:** a future appended operator that conforms to `SynchronousRequestSigner` would also sign downloads. Network logging still prints the signed URL.

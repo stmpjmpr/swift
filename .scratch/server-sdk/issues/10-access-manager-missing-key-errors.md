@@ -6,7 +6,7 @@ Spec: `.scratch/server-sdk/spec.md` (Grant Token request; Revoke Token request; 
 
 **Blocked by:** none.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 ## Problem
 
@@ -41,14 +41,14 @@ Follow the existing Swift pattern, at the request level as JS does:
 
 ## Acceptance criteria
 
-- [ ] `grantToken` with no Publish Key fails before any network call with `.missingPublishKey`. With no Subscribe Key it fails with `.missingSubscribeKey`, and with neither, `.missingPublishAndSubscribeKey`.
-- [ ] `revokeToken` behaves the same way for missing keys.
-- [ ] `grantToken` and `revokeToken` on a client created with an empty Secret Key fail before any network call with `.missingRequiredParameter` and the message "Missing Secret Key".
-- [ ] The key checks run before the existing validation (empty grant, empty Token, permission rules).
-- [ ] Seam 2 tests cover each missing-key case for both routers. A public-API test shows the error arrives on the per-call `responseQueue` with no request sent.
-- [ ] DocC for `grantToken` and `revokeToken` lists the new failure cases.
-- [ ] The README example no longer passes `""` as the Secret Key.
-- [ ] Core SDK public API is unchanged.
+- [x] `grantToken` with no Publish Key fails before any network call with `.missingPublishKey`. With no Subscribe Key it fails with `.missingSubscribeKey`, and with neither, `.missingPublishAndSubscribeKey`.
+- [x] `revokeToken` behaves the same way for missing keys.
+- [x] `grantToken` and `revokeToken` on a client created with an empty Secret Key fail before any network call with `.missingRequiredParameter` and the message "Missing Secret Key".
+- [x] The key checks run before the existing validation (empty grant, empty Token, permission rules).
+- [x] Seam 2 tests cover each missing-key case for both routers. A public-API test shows the error arrives on the per-call `responseQueue` with no request sent.
+- [x] DocC for `grantToken` and `revokeToken` lists the new failure cases.
+- [x] The README example no longer passes `""` as the Secret Key.
+- [x] Core SDK public API is unchanged.
 
 ## Comments
 
@@ -86,16 +86,16 @@ Follow the existing Swift pattern, at the request level as JS does:
 
 **Acceptance criteria:**
 
-- [ ] `grantToken` fails before any network call with `.missingPublishKey` when there is no Publish Key, `.missingSubscribeKey` when there is no Subscribe Key, and `.missingPublishAndSubscribeKey` when there is neither.
-- [ ] `revokeToken` behaves the same way for missing keys.
-- [ ] `grantToken` and `revokeToken` on a client created with `secretKey: ""` fail before any network call with `.missingRequiredParameter` and the message "Missing Secret Key".
-- [ ] With both a missing key and an empty grant (or an empty Token), the key error is reported. With an empty Secret Key and an empty grant (or an empty Token), the Secret Key error is reported.
-- [ ] Seam 2 router tests cover each missing-key case and the empty Secret Key for both routers, plus the two ordering cases above.
-- [ ] A public-API test shows the Secret Key error arriving on the per-call `responseQueue` with no request sent.
-- [ ] Existing Grant Token and Revoke Token tests still pass. Update any fixture that relied on a missing Publish Key.
-- [ ] DocC and the README are updated as above. The README example compiles in the snippet style, or matches a compiled snippet.
-- [ ] The Core SDK's public API is unchanged.
-- [ ] `swiftlint --strict` passes on changed files, and `xcodebuild test` passes for `PubNubServerTests`.
+- [x] `grantToken` fails before any network call with `.missingPublishKey` when there is no Publish Key, `.missingSubscribeKey` when there is no Subscribe Key, and `.missingPublishAndSubscribeKey` when there is neither.
+- [x] `revokeToken` behaves the same way for missing keys.
+- [x] `grantToken` and `revokeToken` on a client created with `secretKey: ""` fail before any network call with `.missingRequiredParameter` and the message "Missing Secret Key".
+- [x] With both a missing key and an empty grant (or an empty Token), the key error is reported. With an empty Secret Key and an empty grant (or an empty Token), the Secret Key error is reported.
+- [x] Seam 2 router tests cover each missing-key case and the empty Secret Key for both routers, plus the two ordering cases above.
+- [x] A public-API test shows the Secret Key error arriving on the per-call `responseQueue` with no request sent.
+- [x] Existing Grant Token and Revoke Token tests still pass. Update any fixture that relied on a missing Publish Key.
+- [x] DocC and the README are updated as above. The README example compiles in the snippet style, or matches a compiled snippet.
+- [x] The Core SDK's public API is unchanged.
+- [x] `swiftlint --strict` passes on changed files, and `xcodebuild test` passes for `PubNubServerTests`.
 
 **Out of scope:**
 
@@ -124,3 +124,16 @@ Implemented in `Sources/PubNubServer/`, following the Agent Brief.
 - **Open decisions:**
   - The key check uses `requestConfig.customConfiguration` when one is given, while the Signer always uses the client's own Publish Key. A custom configuration with a different Publish Key still passes the check and is then rejected by the service. This was already the case and is left alone.
   - The README stops with `fatalError`. Printing to stderr and calling `exit(1)` would be gentler for a server process, if preferred.
+
+Resolved on 2026-12-15 on `access-manager-server` (merge `ce60aa7`).
+
+- **Review fixes** (`c23936b`), which supersede parts of the note above:
+  - The key and Secret Key checks now live once, in `AccessManagerRouter`'s shared `keysValidationError`, with a `secretKeyExists` requirement.
+  - Both routers' `validationError` call it before their own checks, and Revoke Token no longer uses `validationErrorDetail`.
+  - Errors, messages and order are unchanged.
+- **Public-API tests:** each empty-Secret-Key test was split in two, one for the error and one for no request being sent. Delivery on the per-call `responseQueue` is covered by the existing early-validation test from ticket 06.
+- **Unit tests:** `xcodebuild test` (`PubNub` scheme, macOS) passed on the merged branch, with 90 `PubNubServerTests`.
+- **Integration tests:** all 10 `PubNubServerIntegrationTests` passed against the testing keyset, including Grant Token and Revoke Token.
+- **Left as they are:**
+  - A per-call custom configuration with a different Publish Key passes the key check but is signed with the client's own key. This predates the ticket.
+  - The README stops with `fatalError`.
