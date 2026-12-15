@@ -15,8 +15,9 @@ import PubNubSDK
 /// Adds a `timestamp` and a `v2` Signature to a request, computed with the Secret Key.
 ///
 /// As a `RequestOperator`, it signs each request at the moment it is mutated. Retries rebuild and mutate
-/// the request again, so every attempt carries a fresh `timestamp` and Signature.
-struct RequestSigner: RequestOperator {
+/// the request again, so every attempt carries a fresh `timestamp` and Signature. As a `SynchronousRequestSigner`,
+/// it signs the file download URLs that `PubNub` builds outside its sessions, at the moment each is built.
+struct RequestSigner: RequestOperator, SynchronousRequestSigner {
   /// The Publish Key that the string to sign carries
   let publishKey: String
   /// The Secret Key that keys the HMAC
@@ -35,7 +36,15 @@ struct RequestSigner: RequestOperator {
     for _: SessionReplaceable,
     completion: @escaping (Result<URLRequest, Error>) -> Void
   ) {
-    completion(Result { try signed(urlRequest, timestamp: Int(now().timeIntervalSince1970)) })
+    completion(Result { try signed(urlRequest) })
+  }
+
+  /// Returns `request` signed with the current time as its `timestamp`.
+  ///
+  /// - Parameter request: The request exactly as it will be sent
+  /// - Throws: A `PubNubError` with the `.requestMutatorFailure` reason, as ``signed(_:timestamp:)`` does
+  func signed(_ request: URLRequest) throws -> URLRequest {
+    try signed(request, timestamp: Int(now().timeIntervalSince1970))
   }
 
   /// Returns `request` with a `timestamp` query item and the `signature` computed over the result.

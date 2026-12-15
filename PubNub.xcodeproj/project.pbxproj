@@ -551,6 +551,7 @@
 		0D3E8A7B15FD81988EEC7EEB /* PubNubServer+RevokeToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA064403DFE4186D96F1EF5 /* PubNubServer+RevokeToken.swift */; };
 		86A45D8A4CAA97E8ED51D17C /* RevokeTokenRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BD83765CA9F313E74886FB0 /* RevokeTokenRouterTests.swift */; };
 		C33D37EBDCB4DA586BD73BB5 /* PubNubServerRevokeTokenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D764853AA3B87CCF39BA98 /* PubNubServerRevokeTokenTests.swift */; };
+		739230D5FB3F0924F7EB1232 /* PubNubServerFileDownloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5111C3C37253137B99DC41E /* PubNubServerFileDownloadTests.swift */; };
 		42348D1F839686491DE6C840 /* RequestSigner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60BECB9183A152E1F2175D84 /* RequestSigner.swift */; };
 		36DAF752269EB609CBA06A76 /* TokenResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDB6A189474A9CE4B3B3FF5 /* TokenResources.swift */; };
 		C7442BC72BFFC1939C721BBB /* GrantTokenRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3098C233F1F7936D77B64D8D /* GrantTokenRouter.swift */; };
@@ -1387,6 +1388,7 @@
 		4CA064403DFE4186D96F1EF5 /* PubNubServer+RevokeToken.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "PubNubServer+RevokeToken.swift"; sourceTree = "<group>"; };
 		1BD83765CA9F313E74886FB0 /* RevokeTokenRouterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RevokeTokenRouterTests.swift; sourceTree = "<group>"; };
 		E9D764853AA3B87CCF39BA98 /* PubNubServerRevokeTokenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PubNubServerRevokeTokenTests.swift; sourceTree = "<group>"; };
+		B5111C3C37253137B99DC41E /* PubNubServerFileDownloadTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PubNubServerFileDownloadTests.swift; sourceTree = "<group>"; };
 		836F94C78EAC66C6343EC409 /* revoke-token.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "revoke-token.swift"; sourceTree = "<group>"; };
 		60BECB9183A152E1F2175D84 /* RequestSigner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RequestSigner.swift; sourceTree = "<group>"; };
 		2DDB6A189474A9CE4B3B3FF5 /* TokenResources.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TokenResources.swift; sourceTree = "<group>"; };
@@ -3151,6 +3153,7 @@
 				6263DB938AF0ABDBBA8D144D /* PubNubServerGrantTokenTests.swift */,
 				1BD83765CA9F313E74886FB0 /* RevokeTokenRouterTests.swift */,
 				E9D764853AA3B87CCF39BA98 /* PubNubServerRevokeTokenTests.swift */,
+				B5111C3C37253137B99DC41E /* PubNubServerFileDownloadTests.swift */,
 				E2D39B25804EAD7D08FF9768 /* Support */,
 			);
 			name = PubNubServerUnitTests;
@@ -4673,6 +4676,7 @@
 				E11BB8548A84811EC486620E /* PubNubServerGrantTokenTests.swift in Sources */,
 				86A45D8A4CAA97E8ED51D17C /* RevokeTokenRouterTests.swift in Sources */,
 				C33D37EBDCB4DA586BD73BB5 /* PubNubServerRevokeTokenTests.swift in Sources */,
+				739230D5FB3F0924F7EB1232 /* PubNubServerFileDownloadTests.swift in Sources */,
 				0CEDB7EA6576EED6E2DD27EE /* StubURLProtocol.swift in Sources */,
 				EC7E4A82F6A8CDC2CDAB91D5 /* MockSessionStream.swift in Sources */,
 			);

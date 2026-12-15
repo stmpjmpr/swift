@@ -314,6 +314,24 @@ final class RequestSignerTests: XCTestCase {
     wait(for: [mutationExpect], timeout: 1.0)
   }
 
+  func test_SignedAtTimeOfSigning_FileDownloadRequest_SignsEncodedPathAndQueryAsSent() throws {
+    let signer = RequestSigner(publishKey: "pub-c-key", secretKey: "sec-c-test-only-not-a-real-key") {
+      Date(timeIntervalSince1970: 1_700_000_000)
+    }
+    let request = try makeRequest(
+      "https://ps.pndsn.com/v1/files/sub-c-key/channels/my%20channel/files/file-id/report%20final.txt?" +
+      "pnsdk=PubNub-Swift/1.0&uuid=user"
+    )
+
+    let signed = try signer.signed(request)
+
+    XCTAssertEqual(
+      signed.url?.absoluteString,
+      "https://ps.pndsn.com/v1/files/sub-c-key/channels/my%20channel/files/file-id/report%20final.txt?" +
+      "pnsdk=PubNub-Swift/1.0&uuid=user&timestamp=1700000000&signature=v2.7an1O3ASGUoQ5CwIj9NqBiiuHyRU781TPpvOYJNS9A4"
+    )
+  }
+
   func test_Signature_KotlinHMACVector_IsPrefixedURLSafeBase64WithoutPadding() {
     let signer = RequestSigner(publishKey: "", secretKey: "key")
 
