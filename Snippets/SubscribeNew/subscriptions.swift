@@ -191,6 +191,21 @@ subscription.onPresence = { presenceChange in
 }
 // snippet.end
 
+// snippet.on-presence-interval
+// Tell an interval summary apart from a single join, leave, or timeout
+subscription.onPresence = { presenceChange in
+  guard presenceChange.eventAction == .interval else {
+    print("Single presence change at \(presenceChange.timetoken): \(presenceChange.actions)")
+    return
+  }
+  if presenceChange.refreshHereNow {
+    print("Too many changes to list: call hereNow to fetch the current occupants")
+  } else {
+    print("Changes since the previous interval: \(presenceChange.actions)")
+  }
+}
+// snippet.end
+
 // snippet.on-message-action
 // Add a listener to receive Message Action events
 subscription.onMessageAction = { messageActionEvent in
