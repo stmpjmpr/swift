@@ -22,7 +22,10 @@ extension HTTPSessionDelegate: URLSessionDataDelegate {
   // MARK: - URLSessionDelegate
 
   // Task was invalidated by the session directly
-  public func urlSession(_: URLSession, didBecomeInvalidWithError error: Error?) {
+  public func urlSession(_ session: URLSession, didBecomeInvalidWithError error: Error?) {
+    // `HTTPSession.resetConnections()` invalidates the session it has just replaced; its replacement is in use
+    if let sessionBridge = sessionBridge, !sessionBridge.isCurrent(session) { return }
+
     logger?.info(
       .customObject(
         .init(
@@ -146,6 +149,8 @@ protocol SessionStateBridge: AnyObject {
   func request(for task: URLSessionTask) -> RequestReplaceable?
   /// Event that notifies a given `URLSessionTask` has completed
   func didComplete(_ task: URLSessionTask)
+  /// False for a `URLSession` that has been replaced by another
+  func isCurrent(_ session: URLSession) -> Bool
   /// Event that notifies the underlying `URLSession` has become invalid
   func sessionInvalidated(with error: Error?)
 }
@@ -153,6 +158,10 @@ protocol SessionStateBridge: AnyObject {
 extension HTTPSession: SessionStateBridge {
   func request(for task: URLSessionTask) -> RequestReplaceable? {
     return taskToRequest[task]
+  }
+
+  func isCurrent(_ session: URLSession) -> Bool {
+    return (self.session as? URLSession).map { $0 === session } ?? true
   }
 
   func didComplete(_ task: URLSessionTask) {
