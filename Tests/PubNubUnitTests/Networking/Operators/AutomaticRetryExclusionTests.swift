@@ -36,6 +36,34 @@ final class AutomaticRetryExclusionTests: XCTestCase {
     wait(for: [retryExpect], timeout: 1.0)
   }
 
+  func test_Publish_WithLostConnectionAndMessageSendExcluded_IsSentOnce() throws {
+    let publishExpect = XCTestExpectation(description: "Publish failed")
+    publishExpect.assertForOverFulfill = true
+    let configuration = makeConfiguration(excluded: [.messageSend])
+    let sessions = try MockURLSession.mockSession(for: [])
+    sessions.mockSession.responseForDataTask = { task, _ in
+      task.mockError = URLError(.networkConnectionLost)
+      return task
+    }
+    let client = PubNub(
+      configuration: configuration,
+      session: try makeBuiltInSession(from: sessions.session, configuration: configuration)
+    )
+
+    client.publish(channel: "channel", message: "message") { result in
+      switch result {
+      case let .success(timetoken):
+        XCTFail("Unexpected publish at \(timetoken)")
+      case let .failure(error):
+        XCTAssertEqual(error.pubNubError?.reason, .connectionLost)
+        XCTAssertEqual(sessions.mockSession.tasks.count, 1)
+      }
+      publishExpect.fulfill()
+    }
+
+    wait(for: [publishExpect], timeout: 1.0)
+  }
+
   func test_Publish_WithMessageSendExcluded_HasNoRetryOperator() {
     let session = MockSession()
     let client = PubNub(configuration: makeConfiguration(excluded: [.messageSend]), session: session)
@@ -61,6 +89,34 @@ final class AutomaticRetryExclusionTests: XCTestCase {
     let client = PubNub(configuration: makeConfiguration(excluded: []), session: session)
 
     client.allUserMetadata { _ in }
+
+    XCTAssertEqual(session.retryOperators, [AutomaticRetry(excluded: [])])
+  }
+
+  // MARK: - Legacy presence
+
+  func test_LegacyPresenceLeave_WithPresenceExcluded_HasNoRetryOperator() {
+    let session = MockSession()
+    let strategy = LegacySubscriptionSessionStrategy(
+      configuration: makeConfiguration(excluded: [.presence]),
+      network: session,
+      presenceSession: MockSession()
+    )
+
+    strategy.presenceLeave(for: "user", on: ["channel"], and: []) { _ in }
+
+    XCTAssertEqual(session.retryOperators, [nil])
+  }
+
+  func test_LegacyPresenceLeave_WithPresenceNotExcluded_HasRetryOperator() {
+    let session = MockSession()
+    let strategy = LegacySubscriptionSessionStrategy(
+      configuration: makeConfiguration(excluded: []),
+      network: session,
+      presenceSession: MockSession()
+    )
+
+    strategy.presenceLeave(for: "user", on: ["channel"], and: []) { _ in }
 
     XCTAssertEqual(session.retryOperators, [AutomaticRetry(excluded: [])])
   }
@@ -114,6 +170,19 @@ private extension AutomaticRetryExclusionTests {
       userId: "user",
       automaticRetry: AutomaticRetry(excluded: excluded)
     )
+  }
+
+  /// Sets up a mocked session as the SDK sets up the one it creates when the caller supplies none
+  func makeBuiltInSession(
+    from session: HTTPSession?,
+    configuration: PubNubConfiguration
+  ) throws -> SessionReplaceable {
+    let session = try XCTUnwrap(session)
+    DefaultHTTPSessionDependencyKey.onValueResolved(
+      value: session,
+      in: DependencyContainer(configuration: configuration)
+    )
+    return session
   }
 }
 
