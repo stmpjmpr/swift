@@ -390,11 +390,13 @@ public extension PubNub {
   /// Call this when the device's network has changed. Connections made before the change may no longer work without
   /// reporting an error, and requests would otherwise wait on them until they time out.
   ///
-  /// Requests in flight, and those waiting to be retried after a network error, are retried at once if
-  /// `PubNubConfiguration.automaticRetry` covers them. The others fail with `PubNubError.Reason.connectionLost`.
+  /// Active subscriptions continue from their current timetoken, and presence heartbeats continue too, whatever
+  /// `PubNubConfiguration.automaticRetry` says. No presence leave event is sent, and no connection status is reported
+  /// unless the new request fails too.
   ///
-  /// Active subscriptions continue from their current timetoken. No presence leave event is sent, and no connection
-  /// status is reported unless the retried request fails too. File uploads and downloads are not affected.
+  /// Other requests in flight, and those waiting to be retried after a network error, are retried at once if
+  /// `PubNubConfiguration.automaticRetry` covers them. The others fail with `PubNubError.Reason.connectionLost`.
+  /// File uploads and downloads are not affected.
   func resetConnections() {
     logger.debug(
       .customObject(.init(operation: "resetConnections", details: "Execute resetConnections")),
