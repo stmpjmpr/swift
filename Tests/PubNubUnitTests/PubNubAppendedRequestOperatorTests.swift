@@ -12,7 +12,7 @@ import XCTest
 @testable import PubNubSDK
 
 final class PubNubAppendedRequestOperatorTests: XCTestCase {
-  func test_InitAppendingRequestOperator_WithAutomaticRetry_RunsOperatorLastOnRESTSession() throws {
+  func test_InitAppendingRequestOperator_WithAutomaticRetry_IsOnlyDefaultOperatorOfRESTSession() throws {
     let config = PubNubConfiguration(
       publishKey: "FakeTestString",
       subscribeKey: "FakeTestString",
@@ -24,8 +24,7 @@ final class PubNubAppendedRequestOperatorTests: XCTestCase {
     let pubnub = PubNub(configuration: config, appendingRequestOperator: appendedOperator)
 
     let chain = try XCTUnwrap(pubnub.networkSession.defaultRequestOperator as? MultiplexRequestOperator)
-    XCTAssertTrue(chain.operators.first is AutomaticRetry)
-    XCTAssertEqual(chain.operators.last as? StubRequestOperator, appendedOperator)
+    XCTAssertEqual(chain.operators.map { $0 as? StubRequestOperator }, [appendedOperator])
   }
 
   func test_InitAppendingRequestOperator_WhenSubscribing_RunsOperatorAfterInstanceIdOnSubscribeRequest() throws {
