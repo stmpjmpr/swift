@@ -17,7 +17,7 @@ public final class HTTPSession {
   /// The unique identifier for this object
   public let sessionID = UUID()
   /// The underlying `URLSession` used to execute the network tasks
-  public let session: URLSessionReplaceable
+  public private(set) var session: URLSessionReplaceable
   /// The dispatch queue used to execute session operations
   public let sessionQueue: DispatchQueue
   /// The dispatch queue used to execute request operations
@@ -34,6 +34,10 @@ public final class HTTPSession {
   public var logger: PubNubLogger
   /// The collection of associations between `URLSessionTask` and their corresponding `Request`
   var taskToRequest: [URLSessionTask: RequestReplaceable] = [:]
+  /// Retries waiting out their delay, by request. Used on `sessionQueue` only
+  private var scheduledRetries: [UUID: (request: RequestReplaceable, work: DispatchWorkItem)] = [:]
+  /// Requests stranded by `resetConnections()`, whose next retry skips its delay. Used on `sessionQueue` only
+  private var retryWithoutDelay: Set<UUID> = []
   /// Default HTTPSession configuration for PubNub REST endpoints
   static var pubnub = HTTPSession(configuration: .pubnub)
 
@@ -271,6 +275,49 @@ public final class HTTPSession {
     isInvalidated = true
     session.invalidateAndCancel()
   }
+
+  /// Abandons every open connection, so that later requests are made on new ones.
+  ///
+  /// Requests in flight fail with `URLError.networkConnectionLost`. Those that `defaultRequestOperator` or their own
+  /// operator would retry are retried at once, as are those already waiting to be retried after a network error.
+  ///
+  /// Has no effect on a session that has been invalidated or that makes its requests in the background.
+  public func resetConnections() {
+    sessionQueue.async { [weak self] in
+      self?.replaceURLSession()
+    }
+  }
+
+  private func replaceURLSession() {
+    if isInvalidated || session.makesBackgroundRequests { return }
+
+    // `URLSession` keeps using an HTTP/2 connection that no longer answers, even after `flush()` or `reset()`
+    let abandoned = session
+    var replacement = type(of: abandoned).init(
+      configuration: abandoned.configuration,
+      delegate: abandoned.delegate,
+      delegateQueue: abandoned.delegateQueue
+    )
+    replacement.sessionDescription = abandoned.sessionDescription
+    session = replacement
+
+    // Forget the tasks first: the abandoned session reports each as cancelled, which would end its request
+    let stranded = taskToRequest
+    taskToRequest.removeAll()
+    abandoned.invalidateAndCancel()
+
+    // A delay that follows a response (an HTTP 429, for example) was asked for by the server: leave it
+    let waiting = scheduledRetries.values.filter { $0.request.urlResponse == nil }
+    waiting.forEach {
+      $0.work.perform()
+      $0.work.cancel()
+    }
+
+    for (task, request) in stranded {
+      retryWithoutDelay.insert(request.requestID)
+      request.didComplete(task, with: URLError(.networkConnectionLost))
+    }
+  }
 }
 
 // MARK: - RequestDelegate
@@ -284,7 +331,10 @@ extension HTTPSession: RequestDelegate {
   ) {
     // Immediately return error if we don't have any retry logic
     guard let retrier = retrier(for: request) else {
-      sessionQueue.async { completion(.failure(error)) }
+      sessionQueue.async {
+        self.retryWithoutDelay.remove(request.requestID)
+        completion(.failure(error))
+      }
       return
     }
 
@@ -303,7 +353,8 @@ extension HTTPSession: RequestDelegate {
 
     retrier.retry(request, for: self, dueTo: error) { [weak self] retryResult in
       self?.sessionQueue.async {
-        completion(retryResult)
+        let skipDelay = self?.retryWithoutDelay.remove(request.requestID) != nil
+        completion(skipDelay ? retryResult.map { _ in 0 } : retryResult)
       }
     }
   }
@@ -318,10 +369,13 @@ extension HTTPSession: RequestDelegate {
         self.perform(request)
       }
 
-      if let retryDelay = timeDelay {
-        self.sessionQueue.asyncAfter(deadline: .now() + retryDelay) {
-          retry()
+      if let retryDelay = timeDelay, retryDelay > 0 {
+        let work = DispatchWorkItem { [weak self] in
+          // Nil if `resetConnections()` has already run it
+          if self?.scheduledRetries.removeValue(forKey: request.requestID) != nil { retry() }
         }
+        self.scheduledRetries[request.requestID] = (request, work)
+        self.sessionQueue.asyncAfter(deadline: .now() + retryDelay, execute: work)
       } else {
         retry()
       }
